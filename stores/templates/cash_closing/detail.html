@@ -1,0 +1,148 @@
+{% extends 'main.html' %} {% load static i18n permission_tags %}
+<!--  -->
+{% block content %}
+<div class="flex flex-col gap-6">
+
+    <!-- Header -->
+    <div class="header-bar">
+        <div class="flex items-center gap-4 w-full max-w-7xl">
+            <span class="header-icon">
+                <i class="{{ model_icon }}"></i>
+            </span>
+            <div class="flex flex-col">
+                <h1 class="text-xl font-bold text-heading">
+                    {% trans "Cash Closing" %}
+                </h1>
+                <p class="text-sm text-body">
+                    {{ cash_closing.organization }} • {{ cash_closing.closing_date }}
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+
+        <!-- Expected Balance -->
+        <div class="p-5 bg-lighter rounded-xl shadow-md flex flex-col items-center">
+            <span class="text-2xl font-bold text-heading">
+                {{ cash_closing.balance_expected }} FCFA
+            </span>
+            <span class="text-sm text-label mt-1">
+                {% trans "Expected Balance" %}
+            </span>
+        </div>
+
+        <!-- Counted Balance -->
+        <div class="p-5 bg-lighter rounded-xl shadow-md flex flex-col items-center">
+            <span class="text-2xl font-bold text-heading">
+                {{ cash_closing.balance_counted }} FCFA
+            </span>
+            <span class="text-sm text-label mt-1">
+                {% trans "Counted Balance" %}
+            </span>
+        </div>
+
+        <!-- Difference -->
+        <div class="p-5 bg-lighter rounded-xl shadow-md flex flex-col items-center">
+            {% if cash_closing.difference < 0 %}
+                <span class="text-2xl font-bold text-danger">
+                    {{ cash_closing.difference }} FCFA
+                </span>
+                <span class="text-sm text-label mt-1">
+                    {% trans "Shortage" %}
+                </span>
+            {% elif cash_closing.difference > 0 %}
+                <span class="text-2xl font-bold text-success">
+                    {{ cash_closing.difference }} FCFA
+                </span>
+                <span class="text-sm text-label mt-1">
+                    {% trans "Surplus" %}
+                </span>
+            {% else %}
+                <span class="text-2xl font-bold text-heading">
+                    {{ cash_closing.difference }} FCFA
+                </span>
+                <span class="text-sm text-label mt-1">
+                    {% trans "Balance" %}
+                </span>
+            {% endif %}
+        </div>
+
+        <!-- Validator -->
+        <div class="p-5 bg-lighter rounded-xl shadow-md flex flex-col items-center">
+            <span class="text-lg font-semibold text-heading">
+                {{ cash_closing.validator.full_name|default:"—" }}
+            </span>
+            <span class="text-sm text-label mt-1">
+                {% trans "Validated By" %}
+            </span>
+        </div>
+
+    </div>
+
+    <!-- Additional Info -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+        <!-- Initiator -->
+        <div class="bg-lightest border rounded-xl shadow-md p-4">
+            <h3 class="text-sm font-semibold text-label mb-2">
+                {% trans "Initiated By" %}
+            </h3>
+            <p class="text-heading font-medium">
+                {{ cash_closing.initiator.full_name|default:"—" }}
+            </p>
+        </div>
+
+        <!-- Comment -->
+        <div class="bg-lightest border rounded-xl shadow-md p-4">
+            <h3 class="text-sm font-semibold text-label mb-2">
+                {% trans "Comment" %}
+            </h3>
+            <p class="text-heading">
+                {{ cash_closing.comment|default:"—" }}
+            </p>
+        </div>
+
+    </div>
+
+    <!-- Denomination Breakdown -->
+    <div class="bg-lightest border rounded-xl shadow-md p-4">
+        <h3 class="text-lg font-semibold text-heading mb-4">
+            {% trans "Denomination Breakdown" %}
+        </h3>
+
+        {% if cash_closing.items.exists %}
+        <table class="w-full text-sm text-left text-label border-collapse">
+            <thead class="bg-light rounded-t-xl">
+                <tr>
+                    <th class="p-3 border-b">{% trans "Denomination" %}</th>
+                    <th class="p-3 border-b">{% trans "Count" %}</th>
+                    <th class="p-3 border-b">{% trans "Total Amount" %}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in cash_closing.items.all %}
+                <tr class="hover:bg-lightest">
+                    <td class="p-3 border-b">
+                        {{ item.get_denomination_display }}
+                    </td>
+                    <td class="p-3 border-b">
+                        {{ item.count }}
+                    </td>
+                    <td class="p-3 border-b font-semibold">
+                        {{ item.total_amount }} FCFA
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="text-center text-label py-4">
+            {% trans "No denominations recorded." %}
+        </p>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

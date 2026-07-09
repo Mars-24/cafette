@@ -1,0 +1,195 @@
+{% extends 'main.html' %} {% load static i18n permission_tags %}
+<!--  -->
+{% block content %}
+<div class="flex flex-col gap-4">
+  {% if request.user.is_staff or request.user.is_superuser %}
+  <header class="header-bar">
+    <div class="flex items-center gap-4 w-full max-w-7xl">
+      <span class="header-icon">
+        <i class="fa-solid fa-user-tie"></i>
+      </span>
+      <p class="text-sm w-full max-w-7xl text-body">
+        {% trans "View detailed information about this staff member, including role, organization, and contact details." %}
+      </p>
+    </div>
+  </header>
+  {% endif %}
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+    <!-- Identity Card -->
+    <div
+      class="lg:col-span-1 bg-lightest border rounded-xl p-4 md:p-6 shadow-lg relative"
+    >
+      {% if request.user.is_staff or request.user.is_superuser %}
+      <div class="absolute top-4 right-4">
+        {% include 'badges/_activity_badge.html' with value=staff.is_active %}
+      </div>
+      {% endif %}
+
+      <div class="flex flex-col items-center text-center gap-3">
+        <div
+          class="w-28 h-28 rounded-full flex items-center justify-center bg-light text-4xl text-label shadow-sm border"
+        >
+          <i class="fa-solid fa-user-tie"></i>
+        </div>
+
+        <div>
+          <h1 class="text-lg font-bold text-heading">
+            {{ staff.full_name|default:_("Unnamed Staff") }}
+          </h1>
+
+          {% if staff.current_role_display %}
+          <span
+            class="inline-block mt-1 px-3 py-0.5 rounded-full text-xs font-semibold bg-primary/10 text-primary"
+          >
+            {{ staff.current_role_display }}
+          </span>
+          {% endif %}
+        </div>
+      </div>
+
+      <hr class="my-5" />
+
+      <ul class="space-y-2 text-sm text-body">
+        <li class="flex gap-2">
+          <i class="fa-solid fa-envelope text-label mt-1"></i>
+          <span>{{ staff.email|default:_("No email") }}</span>
+        </li>
+        <li class="flex gap-2">
+          <i class="fa-solid fa-id-badge text-label mt-1"></i>
+          <span>{{ staff.employee_id|default:_("No employee ID") }}</span>
+        </li>
+        {% if staff.user %}
+        <li class="flex gap-2">
+          <i class="fa-solid fa-user text-label mt-1"></i>
+          <span>{{ staff.user.username }}</span>
+        </li>
+        {% endif %}
+      </ul>
+
+      {% if perms.staff.change_staffprofile %}
+      <div class="mt-5">
+        <a
+          href="{% url 'staff:staff-profile-update' staff.pk %}"
+          class="btn btn-primary w-full text-center"
+        >
+          <i class="fa-solid fa-pen-to-square mr-2"></i> {% trans "Edit" %}
+        </a>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Details -->
+    <div class="lg:col-span-2 flex flex-col gap-4">
+      <!-- Organizations -->
+      <div class="bg-lighter border rounded-xl p-4 md:p-6">
+        <h3 class="font-semibold text-heading text-lg mb-3">
+          <i class="fa-solid fa-building mr-2 text-primary"></i>
+          {% trans "Organizations" %}
+        </h3>
+
+        {% if staff.organizations.all %}
+        <div class="flex flex-wrap gap-2">
+          {% for org in staff.organizations.all %}
+          <span
+            class="px-3 py-1 rounded-lg text-sm bg-lightest border text-body"
+          >
+            {{ org.name }}
+          </span>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-sm text-label italic">
+          {% trans "No organizations assigned." %}
+        </p>
+        {% endif %}
+      </div>
+
+      <!-- Notes -->
+      <div class="bg-lighter border rounded-xl p-4 md:p-6">
+        <h3 class="font-semibold text-heading text-lg mb-2">
+          <i class="fa-solid fa-sticky-note mr-2 text-primary"></i>
+          {% trans "Internal Notes" %}
+        </h3>
+
+        {% if staff.notes %}
+        <p class="text-body leading-relaxed">{{ staff.notes }}</p>
+        {% else %}
+        <p class="text-sm text-label italic">
+          {% trans "No notes for this staff member." %}
+        </p>
+        {% endif %}
+      </div>
+
+      <!-- Metadata -->
+      <div class="bg-lighter border rounded-xl p-4 md:p-6">
+        <h3 class="font-semibold text-heading text-lg mb-3">
+          <i class="fa-solid fa-clock mr-2 text-primary"></i>
+          {% trans "Metadata" %}
+        </h3>
+        <ul class="space-y-2 text-sm text-body">
+          <li class="flex gap-2">
+            <span class="text-label font-medium">{% trans "Created" %}:</span>
+            <span>{{ staff.created_at|date:"d M Y, H:i"|default:"—" }}</span>
+          </li>
+          <li class="flex gap-2">
+            <span class="text-label font-medium">{% trans "Updated" %}:</span>
+            <span>{{ staff.updated_at|date:"d M Y, H:i"|default:"—" }}</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!--------------------------------------- tab buttons --------------------------------------->
+  <div
+    class="tab_bar rounded-lg 2xl:w-full bg-lightest border border-b-0 shadow-lg grid grid-cols-2 lg:flex justify-evenly items-center text-sm divide-x overflow-hidden"
+  >
+    {% for tab in tabs %}
+    <button
+      class="tab_button h-16 w-full px-3 py-2 text-label hover:text-secondary flex justify-center items-center gap-2 transition-ease-in duration-200 border-b"
+      onclick="openTab(event, '{{ tab.id }}')"
+      {% if forloop.first %} id="defaultTab" {% endif %}
+    >
+      <i class="{{ tab.icon }}"></i>
+      <span class="min-w-0 whitespace-normal break-words text-center"
+        >{% trans tab.title %}</span
+      >
+    </button>
+    {% endfor %}
+  </div>
+
+  <!--------------------------------------- tab sections --------------------------------------->
+  {% for tab in tabs %}
+  <section
+    id="{{ tab.id }}"
+    class="tabcontent w-full {% if not forloop.first %} hidden {% endif %}"
+  >
+    <div class="w-full mb-4 flex flex-row-reverse">
+      <!-- View all realated objects -->
+      <a
+        class="btn btn-accent py-2.5 min-w-24"
+        href="{% url tab.model_list_url %}{{ tab.url_query_string|default:'' }}"
+      >
+        {% trans "View all" %}
+      </a>
+    </div>
+
+    <div
+      id="{{ tab.model_container }}"
+      class="{{ tab.model_container }}"
+      hx-get="{% url tab.model_list_url %}{{ tab.url_query_string }}"
+      hx-trigger="load, server_response from:body"
+      hx-target="this"
+    >
+      <p
+        class="h-[400px] w-full flex justify-center items-center text-secondary p-4"
+      >
+        <i class="m-auto fa-solid fa-circle-notch text-3xl animate-spin"></i>
+      </p>
+    </div>
+  </section>
+  {% endfor %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,104 @@
+{% extends 'main_plain.html' %}
+<!--  -->
+{% load static i18n permission_tags %} {% block content %}
+<section
+  class="bg-lightest min-h-screen w-full grid grid-cols-1 md:grid-cols-5"
+>
+  <!-- LEFT CONTENT -->
+  <div class="relative flex flex-col justify-center gap-6 col-span-3">
+    <div class="absolute top-0 w-full">
+      {% include 'components/_theme_language.html' %}
+    </div>
+
+    <div
+      class="w-full max-w-lg mx-auto p-8 flex flex-col justify-center gap-6 text-center"
+    >
+      <!-- LOGO -->
+      <div class="flex flex-col items-center gap-2">
+        <img class="h-14" src="{% static 'imgs/brand/icon.png' %}" alt="logo" />
+        <span class="text-primary text-3xl font-semibold">La Cafête</span>
+        <small class="text-secondary text-sm italic"
+          >By l'Escale Africaine</small
+        >
+      </div>
+
+      <hr />
+
+      <!-- TITLE -->
+      <div class="space-y-2">
+        <h1 class="text-heading text-2xl font-bold">
+          {% trans "Download the Mobile App" %}
+        </h1>
+        <p class="text-label">
+          {% trans "To use our platform, kindly install our mobile application." %}
+        </p>
+      </div>
+
+      <!-- BUTTONS -->
+      <div class="flex flex-col gap-4 mt-4">
+        <!-- ANDROID -->
+        <a
+          id="androidBtn"
+          href="https://play.google.com/store"
+          target="_blank"
+          class="w-full flex items-center justify-center gap-3 btn btn-primary py-3 text-lg"
+        >
+          <i class="fa-brands fa-google-play text-xl"></i>
+          <span>{% trans "Download for Android" %}</span>
+        </a>
+
+        <!-- IOS -->
+        <a
+          id="iosBtn"
+          href="https://www.apple.com/app-store/"
+          target="_blank"
+          class="w-full flex items-center justify-center gap-3 btn btn-accent py-3 text-lg"
+        >
+          <i class="fa-brands fa-apple text-xl"></i>
+          <span>{% trans "Download for iPhone" %}</span>
+        </a>
+      </div>
+
+      <!-- OPTIONAL NOTE -->
+      <p class="text-xs text-label mt-4">
+        {% trans "After installing the app, you can log in using the same account." %}
+      </p>
+      
+      <a
+        hx-boost="false"
+        href="{% url 'accounts:logout' %}"
+        class="btn bg-gray-100 hover:bg-red-100 hover:text-red-600 rounded-full flex items-center gap-2"
+        role="menuitem"
+      >
+        <i class="fa-solid fa-right-from-bracket"></i> {% trans "Logout" %}
+      </a>
+    </div>
+  </div>
+
+  <!-- RIGHT IMAGE -->
+  <img
+    class="hidden md:block md:min-h-screen h-full w-full object-cover col-span-2"
+    src="{% static 'imgs/auth-hero.jpg' %}"
+    alt="bg-hero"
+  />
+</section>
+
+<script>
+  // Quick platform detection
+  const userAgent = navigator.userAgent || navigator.vendor || window.opera;
+  const androidBtn = document.getElementById("androidBtn");
+  const iosBtn = document.getElementById("iosBtn");
+
+  if (/android/i.test(userAgent)) {
+    // Android device → highlight Android button
+    androidBtn.classList.add("ring-4", "ring-blue-400");
+    // Optional: automatically redirect
+    // window.location.href = androidBtn.href;
+  } else if (/iPad|iPhone|iPod/.test(userAgent) && !window.MSStream) {
+    // iOS device → highlight iOS button
+    iosBtn.classList.add("ring-4", "ring-green-400");
+    // Optional: automatically redirect
+    // window.location.href = iosBtn.href;
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends 'main.html' %} {% load static i18n permission_tags %}
+<!--  -->
+{% block content %}
+<div class="flex flex-col gap-4">
+  <!-- Header -->
+  <div class="header-bar">
+    <div class="flex items-center gap-4 w-full max-w-7xl">
+      <span class="header-icon">
+        <i class="{{ classroom.model_icon }}"></i>
+      </span>
+      <p class="text-sm text-body leading-relaxed w-full">
+        {% trans "Classroom overview and student list." %}
+      </p>
+    </div>
+  </div>
+
+  <!-- Metadata -->
+  <div class="w-full grid grid-cols-1 md:grid-cols-2 gap-4">
+    <!-- Name -->
+    <div class="bg-lighter p-4 rounded-xl shadow-md text-center">
+      <div class="font-bold">{{ classroom.name }}</div>
+      <div class="text-sm text-label">{% trans "Classroom Name" %}</div>
+    </div>
+
+    <!-- Education Level -->
+    <div class="bg-lighter p-4 rounded-xl shadow-md text-center">
+      <div class="font-bold">
+        {{ classroom.get_education_level_display }}
+      </div>
+      <div class="text-sm text-label">{% trans "Education Level" %}</div>
+    </div>
+
+    <!-- Graduation -->
+    <div class="bg-lighter p-4 rounded-xl shadow-md text-center">
+      {% include 'badges/_boolean_badge.html' with  value=classroom.is_graduation_class %}
+      <div class="text-sm text-label">{% trans "Graduation Class" %}</div>
+    </div>
+
+    <!-- Class Size -->
+    <div class="bg-lighter p-4 rounded-xl shadow-md text-center">
+      <div class="font-bold">
+        {{ classroom.class_size }}
+      </div>
+      <div class="text-sm text-label">{% trans "Students" %}</div>
+    </div>
+  </div>
+
+  <!-- Description -->
+  {% if classroom.description %}
+  <div class="bg-lightest border rounded-xl shadow-md p-4">
+    <h3 class="text-lg font-semibold text-heading mb-2">
+      {% trans "Description" %}
+    </h3>
+    <p class="text-body">{{ classroom.description }}</p>
+  </div>
+  {% endif %}
+
+  <!-- Students -->
+  <div class="bg-lightest border rounded-xl shadow-md p-4">
+    <h3 class="text-lg font-semibold text-heading mb-4">
+      {% trans "Students" %}
+    </h3>
+
+    {% if classroom.student_profiles.exists %}
+    <div class="grid md:grid-cols-2 gap-4">
+      {% for obj in classroom.student_profiles.all %}
+      <a
+        href="{% url 'organizations:student-profile-detail' obj.pk %}"
+        class="bg-lighter p-4 rounded-lg hover:shadow-lg transition"
+      >
+        <i class="{{ obj.model_icon }}"></i>
+        {{ obj.full_name }}
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-center text-label py-4">
+      {% trans "No students assigned to this classroom." %}
+    </p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

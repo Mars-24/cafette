@@ -1,0 +1,38 @@
+from django.urls import path
+from api.views.cardholder_views import (
+    ProfileView,
+    CardView,
+    CardsListView,
+    RechargeListView,
+    PurchaseListView,
+    RechargeCreateView,
+    SemoaMobilePaymentView,
+    SemoaPaymentStatusView,
+    OrganizationProductsView,
+    MyOrganizationView,
+    MyOrganizationsListView,
+    SwitchOrganizationView,
+    ReservationListView,
+    ReservationCreateView,
+    ReservationDetailView,
+    ReservationCancelView,
+)
+
+urlpatterns = [
+    path('profile/', ProfileView.as_view(), name='me-profile'),
+    path('card/', CardView.as_view(), name='me-card'),
+    path('cards/', CardsListView.as_view(), name='me-cards'),
+    path('recharges/', RechargeListView.as_view(), name='me-recharges'),
+    path('recharges/create/', RechargeCreateView.as_view(), name='me-recharges-create'),
+    path('recharges/mobile-payment/', SemoaMobilePaymentView.as_view(), name='me-recharges-mobile-payment'),
+    path('recharges/status/<str:identifier>/', SemoaPaymentStatusView.as_view(), name='me-recharges-status'),
+    path('purchases/', PurchaseListView.as_view(), name='me-purchases'),
+    path('organization-products/', OrganizationProductsView.as_view(), name='me-organization-products'),
+    path('organization/', MyOrganizationView.as_view(), name='me-organization'),
+    path('organizations/', MyOrganizationsListView.as_view(), name='me-organizations'),
+    path('switch-organization/', SwitchOrganizationView.as_view(), name='me-switch-organization'),
+    path('reservations/', ReservationListView.as_view(), name='me-reservations'),
+    path('reservations/create/', ReservationCreateView.as_view(), name='me-reservations-create'),
+    path('reservations/<uuid:pk>/', ReservationDetailView.as_view(), name='me-reservation-detail'),
+    path('reservations/<uuid:pk>/cancel/', ReservationCancelView.as_view(), name='me-reservation-cancel'),
+]

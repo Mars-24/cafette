@@ -1,0 +1,256 @@
+{% load i18n custom_tags %}
+
+<!-- Dynamic Data Setting -->
+{% if tab %}
+  {% set form_fields = tab.filters_fields %}
+  {% set form_choices = tab.filters_choices %}
+  {% set form_list_url = tab.model_list_url %}
+  {% set container_id = tab.model_container %}
+{% else %}
+  {% set form_fields = filters_fields %}
+  {% set form_choices = filters_choices %}
+  {% set form_list_url = model_list_url %}
+  {% set container_id = model_container %}
+{% endif %}
+
+{% if container_id and form_list_url %}
+
+<div id="filters_dialog"
+     class="hidden m-4 rounded-xl h-[calc(100vh-32px)] bg-lightest shadow-lg p-4 md:p-6 w-full max-w-sm flex flex-col gap-4 overflow-y-auto">
+
+  <div class="flex justify-between items-end">
+    <h3 class="text-lg text-heading font-bold">{% trans "Filters" %}</h3>
+
+    <button onclick="close_modal()"
+            type="button"
+            class="modal_closer px-3 py-2 bg-lightest text-sm text-heading hover:text-red-700 rounded-md transition">
+
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+  </div>
+
+
+<form id="{{ container_id }}_filters_form"
+      hx-get="{% url form_list_url %}?origin=partial"
+      hx-target="#{{ container_id }}"
+      hx-swap="innerHTML"
+      class="w-full flex flex-col gap-4 text-sm">
+
+  <div class="bg-accent p-4 rounded-lg shadow-md space-y-2">
+
+    {% for field in form_fields %}
+    <div>
+      <label class="block text-sm mb-1">
+        {{ field.verbose_name|capfirst }}
+      </label>
+
+      <!-- SELECT -->
+      {% if field.type == "select" %}
+        <select name="{{ field.name }}" class="form-field w-full">
+
+          <option value="">{% trans "All" %}</option>
+
+          {% for value, label in form_choices|get_item:field.name %}
+            <option value="{{ value }}"
+              {% if request.GET|get_item:field.name == value|stringformat:"s" %}
+                selected
+              {% endif %}
+            >
+              {{ label }}
+            </option>
+          {% endfor %}
+
+        </select>
+
+
+      <!-- BOOLEAN -->
+      {% elif field.type == "boolean" %}
+
+        <select name="{{ field.name }}" class="form-field w-full">
+
+          <option value="">{% trans "Any" %}</option>
+
+          <option value="true"
+            {% if request.GET|get_item:field.name == "true" %}
+              selected
+            {% endif %}
+          >
+            {% trans "Yes" %}
+          </option>
+
+          <option value="false"
+            {% if request.GET|get_item:field.name == "false" %}
+              selected
+            {% endif %}
+          >
+            {% trans "No" %}
+          </option>
+
+        </select>
+
+
+      <!-- DATE -->
+      {% elif field.type == "date" %}
+
+        <div class="grid grid-cols-2 gap-2">
+          {% set start_key = field.name|add:"_start" %}
+          {% set end_key = field.name|add:"_end" %}
+
+          <input
+            type="date"
+            name="{{ field.name }}_start"
+            class="form-field w-full"
+            value="{{ request.GET|get_item:start_key|default:'' }}"
+          >
+
+          <input
+            type="date"
+            name="{{ field.name }}_end"
+            class="form-field w-full"
+            value="{{ request.GET|get_item:end_key|default:'' }}"
+          >
+
+        </div>
+
+
+      <!-- DATETIME -->
+      {% elif field.type == "datetime" %}
+
+        <div class="grid grid-cols-2 gap-2">
+          {% set start_key = field.name|add:"_start" %}
+          {% set end_key = field.name|add:"_end" %}
+          {% set start_time_key = field.name|add:"_start_time" %}
+          {% set end_time_key = field.name|add:"_end_time" %}
+
+          <input
+            type="date"
+            name="{{ field.name }}_start"
+            class="form-field w-full"
+            value="{{ request.GET|get_item:start_key|default:'' }}"
+          >
+
+          <input
+            type="date"
+            name="{{ field.name }}_end"
+            class="form-field w-full"
+            value="{{ request.GET|get_item:end_key|default:'' }}"
+          >
+
+          <input
+            type="time"
+            name="{{ field.name }}_start_time"
+            class="form-field w-full"
+            value="{{ request.GET|get_item:start_time_key|default:'' }}"
+          >
+
+          <input
+            type="time"
+            name="{{ field.name }}_end_time"
+            class="form-field w-full"
+            value="{{ request.GET|get_item:end_time_key|default:'' }}"
+          >
+
+        </div>
+
+      <!-- TIME -->
+      {% elif field.type == "time" %}
+
+        <div class="grid grid-cols-2 gap-2">
+          {% set start_key = field.name|add:"_start" %}
+          {% set end_key = field.name|add:"_end" %}
+
+          <input
+            type="time"
+            name="{{ field.name }}_start"
+            class="form-field w-full"
+            value="{{ request.GET|get_item:start_key|default:'' }}"
+          >
+
+          <input
+            type="time"
+            name="{{ field.name }}_end"
+            class="form-field w-full"
+            value="{{ request.GET|get_item:end_key|default:'' }}"
+          >
+
+        </div>
+
+
+      <!-- MANY TO MANY -->
+      {% elif field.type == "m2m" %}
+
+        <select name="{{ field.name }}"
+                multiple
+                class="form-field w-full">
+
+          {% for value, label in form_choices|get_item:field.name %}
+
+            <option value="{{ value }}"
+              {% if value|stringformat:"s" in request.GET|getlist:field.name %}
+                selected
+              {% endif %}
+            >
+              {{ label }}
+            </option>
+
+          {% endfor %}
+
+        </select>
+
+      {% endif %}
+
+    </div>
+    {% endfor %}
+
+  </div>
+
+
+  <!-- ACTION BUTTONS -->
+  <div class="w-full flex gap-2">
+
+    <button type="button"
+            class="btn btn-outlined w-1/3 py-3"
+            id="clear_filters">
+
+      <i class="fa fa-trash mr-1"></i>
+      {% trans "Clear" %}
+
+    </button>
+
+    <button type="button"
+            class="btn btn-primary w-2/3 py-3"
+            id="apply_filters">
+
+      <i class="fa fa-filter mr-1"></i>
+      {% trans "Apply Filters" %}
+
+    </button>
+
+  </div>
+
+</form>
+
+</div>
+
+
+<script>
+  // Apply filters
+  document.getElementById("apply_filters")
+    .addEventListener("click", function() {
+      const form = this.closest("form")
+      htmx.trigger(form, "submit")
+      close_modal()
+    })
+
+
+  // Clear filters
+  document.getElementById("clear_filters")
+    .addEventListener("click", function() {
+      const form = this.closest("form")
+      form.reset()
+      htmx.trigger(form, "submit")
+      close_modal()
+    })
+</script>
+
+{% endif %}

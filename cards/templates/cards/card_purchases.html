@@ -1,0 +1,72 @@
+{% extends "main.html" %} {% load i18n %} {% load static %} {% block content %}
+<div class="flex flex-col gap-4">
+  <!-- Header -->
+  <div class="header-bar">
+    <div class="flex items-center gap-4 w-full max-w-7xl">
+      <span class="header-icon">
+        <i class="{{ model_icon }}"></i>
+      </span>
+      <p class="text-sm text-body leading-relaxed w-full">
+        {{ header_paragraph }}
+      </p>
+    </div>
+  </div>
+
+  <!-- Purchases -->
+  {% if not purchases %}
+  <div
+    class="py-60 bg-lightest border h-full rounded-xl flex flex-col flex-grow justify-center items-center gap-2"
+  >
+    <span class="p-4 rounded-full bg-accent text-3xl text-primary">
+      <i class="fa-solid fa-inbox"></i>
+    </span>
+    <p class="text-sm text-muted">{% trans "No data was found" %}</p>
+  </div>
+  {% else %}
+  <div class="overflow-x-auto">
+    <table class="w-full text-left border rounded-lg text-xs">
+      <thead class="bg-light text-heading">
+        <tr>
+          <th class="p-3">{% trans "Date" %}</th>
+          <th class="p-3">{% trans "Child" %}</th>
+          <th class="p-3">{% trans "Items" %}</th>
+          <th class="p-3">{% trans "Amount" %}</th>
+        </tr>
+      </thead>
+      <tbody class="border">
+        {% for purchase in purchases %}
+        <tr
+          class="group hover:bg-blue-50 cursor-pointer transition-colors"
+          onclick="window.location.href='{% url 'cards:card-purchase-detail' purchase.id %}'"
+        >
+          <td class="p-3">{{ purchase.created_at|date:"d/m/Y H:i" }}</td>
+          <td class="p-3 font-medium">
+            {% if purchase.card_account.student %}
+            <!--  -->
+            {{ purchase.card_account.student.first_name }} {% else %}
+            <!--  -->
+            {{ purchase.card_account.holder_first_name }} {% endif %}
+          </td>
+          <td class="p-3">
+            {% if purchase.items.exists %}
+            <ul class="list-disc pl-4">
+              {% for item in purchase.items.all %}
+              <li>
+                {{ item.sale_item.product_stock.product.name }} × {{
+                item.quantity }}
+              </li>
+              {% endfor %}
+            </ul>
+            {% else %} - {% endif %}
+          </td>
+          <td class="p-3 font-semibold">
+            {{ purchase.total_amount|floatformat:0 }} FCFA
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,303 @@
+{% extends 'main.html' %} {% load static i18n permission_tags %}
+<!--  -->
+{% block content %}
+<div class="flex flex-col gap-4">
+  <!-- Header -->
+  <header class="header-bar">
+    <div class="flex items-center gap-4 w-full max-w-7xl">
+      <span class="header-icon">
+        <i class="{{ model_icon }}"></i>
+      </span>
+      <p class="text-sm w-full max-w-7xl text-body">{{ header_paragraph }}</p>
+    </div>
+  </header>
+
+  <!-- Dashboard Sections -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+    <!-- Point of Sale -->
+    <a href="{% url 'stores:point-of-sale' %}" class="cardbox group">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="cardbox-icon">
+            <i class="fa-solid fa-store text-xl"></i>
+          </div>
+          <span
+            class="text-lg font-semibold text-heading group-hover-text-primary"
+          >
+            {% trans "Point of Sale" %}
+          </span>
+        </div>
+        <i
+          class="fa-solid fa-chevron-right text-label group-hover-text-primary"
+        ></i>
+      </div>
+      <p class="text-sm text-body leading-snug">
+        {% blocktrans %}Process sales for students, staff, parents, and external
+        clients. Update stock and generate receipts.{% endblocktrans %}
+      </p>
+    </a>
+
+    <!-- Product Categories -->
+    <a href="{% url 'stores:product-category-list' %}" class="cardbox group">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="cardbox-icon">
+            <i class="fa-solid fa-tag text-xl"></i>
+          </div>
+          <span
+            class="text-lg font-semibold text-heading group-hover-text-primary"
+          >
+            {% trans "Categories" %}
+          </span>
+        </div>
+        <i
+          class="fa-solid fa-chevron-right text-label group-hover-text-primary"
+        ></i>
+      </div>
+      <p class="text-sm text-body leading-snug">
+        {% blocktrans %}Organize products into categories for easier management
+        and reporting.{% endblocktrans %}
+      </p>
+    </a>
+
+    <!-- Product Sub-Categories -->
+    <a href="{% url 'stores:product-subcategory-list' %}" class="cardbox group">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="cardbox-icon">
+            <i class="fa-solid fa-tags text-xl"></i>
+          </div>
+          <span
+            class="text-lg font-semibold text-heading group-hover-text-primary"
+          >
+            {% trans "Sub-Categories" %}
+          </span>
+        </div>
+        <i
+          class="fa-solid fa-chevron-right text-label group-hover-text-primary"
+        ></i>
+      </div>
+      <p class="text-sm text-body leading-snug">
+        {% blocktrans %} Organize products into sub-categories for better
+        structure, filtering, and reporting. {% endblocktrans %}
+      </p>
+    </a>
+
+    <!-- Products -->
+    <a href="{% url 'stores:product-list' %}" class="cardbox group">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="cardbox-icon">
+            <i class="fa-solid fa-box text-xl"></i>
+          </div>
+          <span
+            class="text-lg font-semibold text-heading group-hover-text-primary"
+          >
+            {% trans "Products" %}
+          </span>
+        </div>
+        <i
+          class="fa-solid fa-chevron-right text-label group-hover-text-primary"
+        ></i>
+      </div>
+      <p class="text-sm text-body leading-snug">
+        {% blocktrans %}Manage all products in your store, including stock,
+        pricing, categories, and expiration dates.{% endblocktrans %}
+      </p>
+    </a>
+
+    <!-- Product Stocks -->
+    <a href="{% url 'stores:product-stock-list' %}" class="cardbox group">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="cardbox-icon">
+            <i class="fa-solid fa-boxes-stacked text-xl"></i>
+          </div>
+          <span
+            class="text-lg font-semibold text-heading group-hover-text-primary"
+          >
+            {% trans "Product Stocks" %}
+          </span>
+        </div>
+        <i
+          class="fa-solid fa-chevron-right text-label group-hover-text-primary"
+        ></i>
+      </div>
+      <p class="text-sm text-body leading-snug">
+        {% blocktrans %}Manage all products in your store, including stock,
+        pricing, categories, and expiration dates.{% endblocktrans %}
+      </p>
+    </a>
+
+    <!-- Sales -->
+    <a href="{% url 'stores:sale-list' %}" class="cardbox group">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="cardbox-icon">
+            <i class="fa-solid fa-cart-shopping text-xl"></i>
+          </div>
+          <span
+            class="text-lg font-semibold text-heading group-hover-text-primary"
+          >
+            {% trans "Sales" %}
+          </span>
+        </div>
+        <i
+          class="fa-solid fa-chevron-right text-label group-hover-text-primary"
+        ></i>
+      </div>
+      <p class="text-sm text-body leading-snug">
+        {% blocktrans %}Track all sales transactions, monitor quantities, dates,
+        staff, and customer details.{% endblocktrans %}
+      </p>
+    </a>
+
+    <!-- Inventory Movements -->
+    <a href="{% url 'stores:inventory-movement-list' %}" class="cardbox group">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="cardbox-icon">
+            <i class="fa-solid fa-up-down text-xl"></i>
+          </div>
+          <span
+            class="text-lg font-semibold text-heading group-hover-text-primary"
+          >
+            {% trans "Inventory Movements" %}
+          </span>
+        </div>
+        <i
+          class="fa-solid fa-chevron-right text-label group-hover-text-primary"
+        ></i>
+      </div>
+      <p class="text-sm text-body leading-snug">
+        {% blocktrans %}Track all stock entries and exits, adjust quantities,
+        and monitor inventory levels.{% endblocktrans %}
+      </p>
+    </a>
+
+    <!-- Inventory Audit -->
+    <a href="{% url 'stores:inventory-audit-list' %}" class="cardbox group">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="cardbox-icon">
+            <i class="fa-solid fa-clipboard-check text-xl"></i>
+          </div>
+          <span
+            class="text-lg font-semibold text-heading group-hover-text-primary"
+          >
+            {% trans "Inventory Audit" %}
+          </span>
+        </div>
+        <i
+          class="fa-solid fa-chevron-right text-label group-hover-text-primary"
+        ></i>
+      </div>
+      <p class="text-sm text-body leading-snug">
+        {% blocktrans %} Review, verify, and reconcile stock levels to ensure
+        inventory accuracy. {% endblocktrans %}
+      </p>
+    </a>
+
+    <!-- Store Reports -->
+    <a href="{% url 'stores:store-reports' %}" class="cardbox group">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="cardbox-icon">
+            <i class="fa-solid fa-chart-line text-xl"></i>
+          </div>
+          <span
+            class="text-lg font-semibold text-heading group-hover-text-primary"
+          >
+            {% trans "Store Reports" %}
+          </span>
+        </div>
+        <i
+          class="fa-solid fa-chevron-right text-label group-hover-text-primary"
+        ></i>
+      </div>
+      <p class="text-sm text-body leading-snug">
+        {% blocktrans %}View detailed reports of your store activities,
+        including sales, purchases, stock levels, and financial summaries for
+        accurate decision-making.{% endblocktrans %}
+      </p>
+    </a>
+
+    <!-- Store Cash Closing -->
+    <a href="{% url 'stores:cash-closing-list' %}" class="cardbox group">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="cardbox-icon">
+            <i class="fa-solid fa-cash-register text-xl"></i>
+          </div>
+          <span
+            class="text-lg font-semibold text-heading group-hover-text-primary"
+          >
+            {% trans "Cash Closing" %}
+          </span>
+        </div>
+        <i
+          class="fa-solid fa-chevron-right text-label group-hover-text-primary"
+        ></i>
+      </div>
+      <p class="text-sm text-body leading-snug">
+        {% blocktrans %} Perform end-of-day cash counting and reconciliation.
+        Record physical cash (notes and coins), compare with expected balance,
+        and track any differences for proper financial control.
+        <!--  -->
+        {% endblocktrans %}
+      </p>
+    </a>
+
+    <!-- Point of Reservation -->
+    <a href="{% url 'stores:point-of-reservation' %}" class="cardbox group">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="cardbox-icon">
+            <i class="fa-solid fa-calendar-check text-xl"></i>
+          </div>
+          <span
+            class="text-lg font-semibold text-heading group-hover-text-primary"
+          >
+            {% trans "Point of Reservation" %}
+          </span>
+        </div>
+        <i
+          class="fa-solid fa-chevron-right text-label group-hover-text-primary"
+        ></i>
+      </div>
+      <p class="text-sm text-body leading-snug">
+        {% blocktrans %}Reserve meals in advance for students, staff, parents,
+        and guests. Preorder food, manage reservations, and streamline meal
+        preparation.{% endblocktrans %}
+      </p>
+    </a>
+
+    <!-- Reservations -->
+    <a href="{% url 'stores:reservation-list' %}" class="cardbox group">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="cardbox-icon">
+            <i class="fa-solid fa-calendar-days text-xl"></i>
+          </div>
+
+          <span
+            class="text-lg font-semibold text-heading group-hover-text-primary"
+          >
+            {% trans "Reservations" %}
+          </span>
+        </div>
+
+        <i
+          class="fa-solid fa-chevron-right text-label group-hover-text-primary"
+        ></i>
+      </div>
+
+      <p class="text-sm text-body leading-snug">
+        {% blocktrans %} View and manage all meal reservations. Track pending,
+        completed, and cancelled reservations, monitor pickup schedules, and
+        review reservation details. {% endblocktrans %}
+      </p>
+    </a>
+  </div>
+</div>
+{% endblock %}

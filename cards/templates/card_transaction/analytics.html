@@ -1,0 +1,27 @@
+{% extends "main.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="flex flex-col gap-6">
+
+  {% include "components/_stats_header.html" %}
+
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <div class="cardbox">
+      <p class="text-sm text-body">{% trans "Total Transactions" %}</p>
+      <p class="text-2xl font-bold">{{ total_transactions }}</p>
+    </div>
+
+    <div class="cardbox">
+      <p class="text-sm text-body">{% trans "Total Credits" %}</p>
+      <p class="text-2xl font-bold text-lime-accent">${{ credits }}</p>
+    </div>
+
+    <div class="cardbox">
+      <p class="text-sm text-body">{% trans "Total Debits" %}</p>
+      <p class="text-2xl font-bold text-rose-500">${{ debits }}</p>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

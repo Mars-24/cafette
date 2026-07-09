@@ -1,0 +1,181 @@
+<!-- ===================== RECHARGE MODAL PARTIAL ===================== -->
+
+<!-- Recharge Modal -->
+
+<div id="rechargeModal"
+     class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden flex items-center justify-center z-50"
+     onclick="closeRechargeModal(event)">
+
+  <div class="bg-lightest rounded-2xl shadow-2xl max-w-xl w-full mx-4 max-h-[90vh] flex flex-col overflow-hidden"
+       onclick="event.stopPropagation()">
+
+<!-- Header -->
+<div class="flex justify-between items-start px-6 py-5 border-b">
+  <div>
+    <h2 class="text-xl font-semibold text-heading">
+      {% trans "Recharge Card" %}
+    </h2>
+    <p class="text-sm text-gray-500 mt-1" id="modal-child-name"></p>
+    <p class="text-xs text-gray-400" id="modal-card-number"></p>
+  </div>
+
+  <button onclick="closeRechargeModal()"
+          class="p-2 rounded-full hover-bg-light transition">
+    <i class="fa-solid fa-xmark text-lg text-gray-500"></i>
+  </button>
+</div>
+
+<!-- Body -->
+<div class="overflow-y-auto px-6 py-6 space-y-6">
+
+  <!-- Balance -->
+  <div class="bg-accent rounded-xl p-5 shadow-md">
+    <p class="text-xs uppercase text-gray-500 mb-1">
+      {% trans "Current Balance" %}
+    </p>
+    <p class="text-2xl font-bold text-heading">
+      <span id="modal-balance">0</span>
+      <span class="text-sm text-gray-500 ml-1">FCFA</span>
+    </p>
+  </div>
+
+  <!-- Form -->
+  <form id="paymentForm" class="space-y-6">
+    {% csrf_token %}
+    <input type="hidden" id="card_account_id" name="card_account_id" />
+
+    <!-- Amount -->
+    <div>
+      <label class="block text-sm font-medium mb-3">
+        {% trans "Amount to recharge" %}
+      </label>
+
+      <div class="grid grid-cols-3 gap-3 mb-3">
+        <button type="button" onclick="setAmount(500)" class="btn btn-outlined">500</button>
+        <button type="button" onclick="setAmount(1000)" class="btn btn-outlined">1000</button>
+        <button type="button" onclick="setAmount(2000)" class="btn btn-outlined">2000</button>
+        <button type="button" onclick="setAmount(5000)" class="btn btn-outlined">5000</button>
+        <button type="button" onclick="setAmount(10000)" class="btn btn-outlined">10000</button>
+        <button type="button" onclick="setAmount(20000)" class="btn btn-outlined">20000</button>
+      </div>
+
+      <input type="number" id="amount" name="amount" required
+             class="form-field"
+             placeholder="{% trans 'Custom amount (min 100)' %}" min="100">
+    </div>
+
+    <!-- Payment Method -->
+    <div>
+      <label class="block text-sm font-medium mb-3">
+        {% trans "Payment Method" %}
+      </label>
+
+      <div class="border-2 border-primary rounded-xl p-4 cursor-pointer"
+           onclick="initiatePayment('mobile-money')">
+        <p class="font-medium">Mobile Money</p>
+        <p class="text-xs text-gray-500">TMoney / Flooz</p>
+      </div>
+    </div>
+  </form>
+
+  <!-- Feedback -->
+  <div id="paymentFeedbackContainer"
+       class="hidden p-5 rounded-xl border bg-gray-50 text-center space-y-3">
+    <div id="feedbackIcon" class="text-3xl"></div>
+    <div id="feedbackText" class="text-base font-semibold"></div>
+    <div id="feedbackButtons"></div>
+  </div>
+
+</div>
+
+<!-- Footer -->
+<div class="border-t px-6 py-4">
+  <button onclick="closeRechargeModal()"
+          class="w-full py-3 rounded-lg border">
+    {% trans "Close" %}
+  </button>
+</div>
+
+  </div>
+</div>
+
+<!-- ===================== FEDAPAY MODAL ===================== -->
+
+<div id="fedapayPaymentModal"
+     class="fixed inset-0 bg-black/95 hidden z-[60]">
+
+  <iframe id="fedapayIframe"
+          src=""
+          class="w-full h-full border-0"></iframe>
+</div>
+
+<!-- ===================== SCRIPT ===================== -->
+
+<script>
+const fedapayPaymentUrl = "{% url 'cards:fedapay-payment-create' %}";
+const csrfToken = document.querySelector("[name=csrfmiddlewaretoken]").value;
+
+/* ✅ SMART MODAL (parent + cardholder) */
+function openRechargeModal(cardId=null, name=null, number=null, balance=null) {
+
+  if (cardId) {
+    document.getElementById('card_account_id').value = cardId;
+    document.getElementById('modal-child-name').textContent = name;
+    document.getElementById('modal-card-number').textContent = number;
+    document.getElementById('modal-balance').textContent = balance;
+  } else {
+    document.getElementById('card_account_id').value = "{{ card_account.id|default:'' }}";
+    document.getElementById('modal-child-name').textContent =
+      "{{ card_account.holder_first_name|default:'' }} {{ card_account.holder_last_name|default:'' }}";
+    document.getElementById('modal-card-number').textContent =
+      "{{ card_account.card_number|default:'' }}";
+    document.getElementById('modal-balance').textContent =
+      "{{ card_account.balance|default:'0' }}";
+  }
+
+  document.getElementById('rechargeModal').classList.remove('hidden');
+  document.getElementById('rechargeModal').classList.add('flex');
+}
+
+function closeRechargeModal() {
+  document.getElementById('rechargeModal').classList.add('hidden');
+}
+
+/* Amount */
+function setAmount(val) {
+  document.getElementById("amount").value = val;
+}
+
+/* Payment */
+function initiatePayment() {
+  const amount = document.getElementById("amount").value;
+  const cardId = document.getElementById("card_account_id").value;
+
+  if (!amount || amount < 100) {
+    alert("Invalid amount");
+    return;
+  }
+
+  fetch(fedapayPaymentUrl, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-CSRFToken": csrfToken,
+    },
+    body: JSON.stringify({
+      card_account_id: cardId,
+      amount: parseInt(amount),
+    }),
+  })
+  .then(res => res.json())
+  .then(data => {
+    if (data.checkout_url) {
+      document.getElementById("fedapayIframe").src = data.checkout_url;
+      document.getElementById("fedapayPaymentModal").classList.remove("hidden");
+      closeRechargeModal();
+    } else {
+      alert("Payment error");
+    }
+  });
+}
+</script>

@@ -1,0 +1,126 @@
+{% extends 'main.html' %}
+{% load static i18n permission_tags %}
+
+{% block content %}
+<div class="flex flex-col gap-4">
+  <section class="w-full bg-lightest border rounded-xl p-4 flex flex-col gap-6">
+    <!-- Form start -->
+    <form method="POST" class="space-y-3">
+      {% csrf_token %}
+
+      <!-- Current Card Account Holder -->
+      <div class="bg-light shadow-lg rounded-lg p-4 flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-semibold text-heading">
+            {% trans "Current Card Account Holder" %}
+          </h3>
+          <i class="fa-solid fa-id-card text-label"></i>
+        </div>
+
+        {% if current_card_account %}
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-full shadow-md bg-lightest flex items-center justify-center">
+            <i class="fa-solid fa-user text-primary"></i>
+          </div>
+          <div>
+            <p class="text-sm font-medium text-heading">
+              {{ current_card_account.full_name }}
+            </p>
+            <p class="text-xs text-body">
+              {% trans "Card #:" %} {{ current_card_account.card_number }}
+            </p>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t">
+          <p class="text-xs text-body">{% trans "Current Balance" %}</p>
+          <p class="text-lg font-semibold text-red-600">
+            {{ current_card_account.balance }} {{ organization.currency }}
+          </p>
+        </div>
+        {% include 'card_account/_selector.html' %}
+        {% else %}
+        <p class="text-sm text-muted">
+          {% trans "No client selected. Scan or select a card." %}
+        </p>
+        {% include 'card_account/_selector.html' %}
+        {% endif %}
+      </div>
+
+      <!-- Amount to Deduct -->
+      <div class="flex flex-col gap-1">
+        <label class="text-sm text-body">{% trans "Amount to Deduct" %}</label>
+        <input
+          name="amount"
+          type="number"
+          id="debit-amount"
+          min="1"
+          placeholder="{% trans 'Enter amount' %}"
+          class="form-field"
+          required
+        />
+      </div>
+
+      <!-- Optional Reason -->
+      <div class="flex flex-col gap-1">
+        <label class="text-sm text-body">{% trans "Reason (optional)" %}</label>
+        <input
+          name="reason"
+          type="text"
+          placeholder="{% trans 'Enter reason for debit' %}"
+          class="form-field"
+        />
+      </div>
+
+      <!-- Optional Reference -->
+      <div class="flex flex-col gap-1">
+        <label class="text-sm text-body">{% trans "Reference (optional)" %}</label>
+        <input
+          name="reference"
+          type="text"
+          placeholder="{% trans 'Enter reference' %}"
+          class="form-field"
+        />
+      </div>
+
+      <!-- Hidden Card Account -->
+      {% if current_card_account %}
+      <input type="hidden" name="card_account_id" value="{{ current_card_account.id }}" />
+      {% endif %}
+
+      <!-- Debit Summary -->
+      <div class="bg-lighter border rounded-lg p-4 flex flex-col gap-3">
+        <h3 class="font-semibold">{% trans "Debit Summary" %}</h3>
+        <div class="flex justify-between text-sm">
+          <span>{% trans "Amount" %}</span>
+          <span id="summary-amount">0</span>
+        </div>
+        <div class="flex justify-between text-sm">
+          <span>{% trans "Reason" %}</span>
+          <span id="summary-reason">-</span>
+        </div>
+
+        <button type="submit" class="btn btn-danger w-full mt-2">
+          <i class="fa-solid fa-money-bill-transfer mr-2"></i>
+          {% trans "Confirm Debit" %}
+        </button>
+      </div>
+    </form>
+  </section>
+</div>
+
+<script>
+  const amountInput = document.getElementById("debit-amount");
+  const summaryAmount = document.getElementById("summary-amount");
+  const reasonInput = document.querySelector("input[name='reason']");
+  const summaryReason = document.getElementById("summary-reason");
+
+  amountInput.addEventListener("input", function () {
+    summaryAmount.innerText = this.value || 0;
+  });
+
+  reasonInput.addEventListener("input", function () {
+    summaryReason.innerText = this.value || "-";
+  });
+</script>
+{% endblock %}

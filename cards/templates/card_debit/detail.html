@@ -1,0 +1,31 @@
+{% extends "main.html" %}
+
+{% block content %}
+<div class="w-full flex flex-col gap-4">
+
+    <!-- Recharge Header -->
+     <div class="header-bar">
+         <div class="flex items-center gap-4">
+             <i class="{{ card_debit.model_icon }} text-3xl text-primary"></i>
+             <div class="flex flex-col">
+                 <h2 class="text-xl font-semibold text-heading">{% trans "Card Recharge Receipt" %}</h2>
+                 <span class="text-sm text-label">{% trans "Date" %} : {{ card_debit.created_at|date:"d M, Y H:i" }}</span>
+             </div>
+         </div>
+     </div>
+
+    <!-- Recharge Details Box -->
+    <div class="h-full bg-lightest p-4 rounded-xl shadow-md flex flex-col gap-3 text-sm">
+        <ul class="flex flex-col gap-2">
+            <li><b>{% trans "Card Number" %} :</b> <a class="btn btn-accent" href="{% url 'cards:card-account-detail' card_debit.card_account.id %}">{{ card_debit.card_account.card_number }}</a></li>
+            <li><b>{% trans "Cardholder" %} :</b> {{ card_debit.card_account.full_name }}</li>
+            <li><b>{% trans "Amount" %} :</b> {{ card_debit.amount }} FCFA</li>
+            {% if card_debit.reference %}
+                <li><b>{% trans "Reference" %} :</b> {{ card_debit.reference }}</li>
+            {% endif %}
+            <li><b>{% trans "Initiated By" %} :</b> {{ card_debit.initiated_by|capfirst }}</li>
+        </ul>
+    </div>
+
+</div>
+{% endblock %}

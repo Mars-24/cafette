@@ -1,0 +1,36 @@
+{% extends 'main.html' %} {% load static i18n permission_tags %}
+<!--  -->
+{% block content %}
+
+<div class="w-full flex flex-col gap-4">
+
+    <!-- Transaction Header -->
+    <div class="flex items-center gap-4 bg-accent p-4 rounded-xl shadow-md">
+        <i class="{{ card_transaction.model_icon }} text-3xl text-primary"></i>
+        <div class="flex flex-col">
+            <h2 class="text-xl font-semibold text-heading">{% trans "Card Transaction Receipt" %}</h2>
+            <span class="text-sm text-label">{% trans "Date" %} : {{ card_transaction.created_at|date:"d M, Y H:i" }}</span>
+        </div>
+    </div>
+
+    <!-- Transaction Details Box -->
+    <div class="h-full bg-lightest p-4 rounded-xl shadow-md flex flex-col gap-3 text-sm">
+        <ul class="flex flex-col gap-2">
+            <li><b>{% trans "Card Number" %} :</b> {{ card_transaction.card_account.card_number }}</li>
+            <li><b>{% trans "Cardholder" %} :</b> {{ card_transaction.card_account.full_name }}</li>
+            <li><b>{% trans "Transaction Type" %} :</b> {{ card_transaction.get_transaction_type_display }}</li>
+            <li><b>{% trans "Amount" %} :</b> {{ card_transaction.amount }} FCFA</li>
+            {% if card_transaction.description %}
+                <li><b>{% trans "Description" %} :</b> {{ card_transaction.description }}</li>
+            {% endif %}
+            {% if card_transaction.reference %}
+                <li><b>{% trans "Reference" %} :</b> {{ card_transaction.reference }}</li>
+            {% endif %}
+            <li>
+                <b>{% trans "Balance After Transaction" %} :</b> {{ card_transaction.card_account.balance }} FCFA
+            </li>
+        </ul>
+    </div>
+</div>
+
+{% endblock %}

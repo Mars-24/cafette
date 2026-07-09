@@ -1,0 +1,393 @@
+{% extends 'main.html' %} {% load static i18n permission_tags %}
+<!--  -->
+{% block content %}
+<div class="flex flex-col gap-4">
+  <!-- Header -->
+  <header class="header-bar">
+    <div class="flex items-center gap-4 w-full max-w-7xl">
+      <span class="header-icon">
+        <i class="{{ model_icon }}"></i>
+      </span>
+      <p class="text-sm w-full max-w-7xl text-body">{{ header_paragraph }}</p>
+    </div>
+  </header>
+
+  <button
+    onclick="document.getElementById('exportModal').classList.remove('hidden')"
+    class="btn btn-primary w-fit"
+  >
+    {% trans "Export Finances" %}
+  </button>
+
+  <div
+    id="exportModal"
+    class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50"
+  >
+    <div class="bg-white rounded-xl p-6 w-full max-w-md shadow-lg">
+      <h2 class="text-lg font-semibold mb-4">{% trans "Export Finances" %}</h2>
+
+      <form method="post" action="{% url 'organizations:export-finances' %}">
+        {% csrf_token %}
+
+        <!-- Date -->
+        <div class="mb-4">
+          <label class="block text-sm mb-1">{% trans "Date" %} <span class="text-red-600 font-bold">*</span></label>
+          <input type="date" name="date" class="form-field w-full" required />
+        </div>
+
+        <!-- Email -->
+        <div class="mb-4">
+          <label class="block text-sm mb-1">{% trans "Email" %} <span class="text-red-600 font-bold">*</span></label>
+          <input type="email" name="email" class="form-field w-full" required />
+        </div>
+
+        <!-- Actions -->
+        <div class="flex justify-end gap-2">
+          <button
+            type="button"
+            onclick="
+              document.getElementById('exportModal').classList.add('hidden')
+            "
+            class="btn btn-secondary"
+          >
+            {% trans "Cancel" %}
+          </button>
+
+          <button type="submit" class="btn btn-primary">
+            {% trans "Export & Send" %}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Organization Health Snapshot (KPIs) Data Group Overview -->
+  <!-- {% if data_groups %}
+  <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+    {% for label, data, icon, color in data_groups %}
+    <a
+      href=""
+      class="p-4 bg-lightest rounded-xl border-l-4 border-{{ color }}-500 hover:border-{{ color }}-600 flex justify-between gap-3 items-center shadow-md hover:shadow-lg transition-all duration-300 group"
+    >
+      <div>
+        <p class="font-semibold">{% trans label %}</p>
+
+        <div class="mt-1.5 grid grid-cols-1 gap-1">
+          <div
+            class="bg-{{ color }}-100 px-3 py-1.5 rounded-lg inline-flex text-sm gap-2"
+          >
+            <span class="font-semibold break-all">{{ data }}</span>
+          </div>
+        </div>
+      </div>
+      <span class="bg-{{ color }}-100 p-3 px-4 rounded-xl">
+        <i
+        class="fa-solid {{ icon }} text-{{ color }}-500 group-hover:text-{{ color }}-600 text-2xl"
+        ></i>
+      </span>
+    </a>
+    {% endfor %}
+  </div>
+  {% endif %} -->
+
+  <!-- Organization Views -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+    <!-- Employee Profiles -->
+    <a
+      href="{% url 'organizations:employee-profile-list' %}"
+      class="cardbox group"
+    >
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="cardbox-icon">
+            <i class="fa-solid fa-user-tie text-xl"></i>
+          </div>
+          <span
+            class="text-lg font-semibold text-heading group-hover-text-primary"
+          >
+            {% trans "Employee Profiles" %}
+          </span>
+        </div>
+        <i
+          class="fa-solid fa-chevron-right text-label group-hover-text-primary"
+        ></i>
+      </div>
+      <p class="text-sm text-body leading-snug">
+        {% blocktrans %} View and manage all staff and employee profiles within
+        the organization. {% endblocktrans %}
+      </p>
+    </a>
+
+    <!-- Employee Account Credentials -->
+    <a
+      href="{% url 'organizations:employee-account-credential-list' %}"
+      class="cardbox group"
+    >
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="cardbox-icon">
+            <i class="fa-solid fa-key text-xl"></i>
+          </div>
+          <span
+            class="text-lg font-semibold text-heading group-hover-text-primary"
+          >
+            {% trans "Employee Credentials" %}
+          </span>
+        </div>
+        <i
+          class="fa-solid fa-chevron-right text-label group-hover-text-primary"
+        ></i>
+      </div>
+      <p class="text-sm text-body leading-snug">
+        {% blocktrans %} View and manage generated login credentials for
+        employees, including identifiers, passwords, and export status.
+        <!--  -->
+        {% endblocktrans %}
+      </p>
+    </a>
+
+    {% if user.profile.current_organization.organization_type == "school" %}
+    <!-- Student Profiles -->
+    <a
+      href="{% url 'organizations:student-profile-list' %}"
+      class="cardbox group"
+    >
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="cardbox-icon">
+            <i class="fa-solid fa-user-graduate text-xl"></i>
+          </div>
+          <span
+            class="text-lg font-semibold text-heading group-hover-text-primary"
+          >
+            {% trans "Student Profiles" %}
+          </span>
+        </div>
+        <i
+          class="fa-solid fa-chevron-right text-label group-hover-text-primary"
+        ></i>
+      </div>
+      <p class="text-sm text-body leading-snug">
+        {% blocktrans %} Manage student profiles, including enrollment
+        information, classes, and associated parent or guardian records.
+        <!--  -->
+        {% endblocktrans %}
+      </p>
+    </a>
+
+    <!-- Parent Profiles -->
+    <a
+      href="{% url 'organizations:parent-profile-list' %}"
+      class="cardbox group"
+    >
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="cardbox-icon">
+            <i class="fa-solid fa-user-shield text-xl"></i>
+          </div>
+          <span
+            class="text-lg font-semibold text-heading group-hover-text-primary"
+          >
+            {% trans "Parent Profiles" %}
+          </span>
+        </div>
+        <i
+          class="fa-solid fa-chevron-right text-label group-hover-text-primary"
+        ></i>
+      </div>
+      <p class="text-sm text-body leading-snug">
+        {% blocktrans %} View and manage all parent profiles, including contact
+        info, linked children, and account status. {% endblocktrans %}
+      </p>
+    </a>
+
+    <!-- Parent Account Credentials -->
+    <a
+      href="{% url 'organizations:parent-account-credential-list' %}"
+      class="cardbox group"
+    >
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="cardbox-icon">
+            <i class="fa-solid fa-key text-xl"></i>
+          </div>
+          <span
+            class="text-lg font-semibold text-heading group-hover-text-primary"
+          >
+            {% trans "Parent Credentials" %}
+          </span>
+        </div>
+        <i
+          class="fa-solid fa-chevron-right text-label group-hover-text-primary"
+        ></i>
+      </div>
+      <p class="text-sm text-body leading-snug">
+        {% blocktrans %} View and manage generated login credentials for
+        parents, including identifiers, passwords, and export status.
+        <!--  -->
+        {% endblocktrans %}
+      </p>
+    </a>
+
+    <!-- Families -->
+    <a
+      href="{% url 'organizations:family-list' %}"
+      class="cardbox group"
+    >
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="cardbox-icon">
+            <i class="fa-solid fa-people-roof text-xl"></i>
+          </div>
+          <span
+            class="text-lg font-semibold text-heading group-hover-text-primary"
+          >
+            {% trans "Families" %}
+          </span>
+        </div>
+        <i
+          class="fa-solid fa-chevron-right text-label group-hover-text-primary"
+        ></i>
+      </div>
+      <p class="text-sm text-body leading-snug">
+        {% blocktrans %} Manage all family records associated with your
+        organization, including household details and linked members.
+        <!--  -->
+        {% endblocktrans %}
+      </p>
+    </a>
+
+    <!-- Classrooms -->
+    <a
+      href="{% url 'organizations:classroom-list' %}"
+      class="cardbox group"
+    >
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="cardbox-icon">
+            <i class="fa-solid fa-chalkboard text-xl"></i>
+          </div>
+          <span
+            class="text-lg font-semibold text-heading group-hover-text-primary"
+          >
+            {% trans "Classrooms" %}
+          </span>
+        </div>
+        <i
+          class="fa-solid fa-chevron-right text-label group-hover-text-primary"
+        ></i>
+      </div>
+      <p class="text-sm text-body leading-snug">
+        {% blocktrans %} Manage all classroom records associated with your
+        organization, including education levels, student lists, and classroom
+        settings. {% endblocktrans %}
+      </p>
+    </a>
+    {% endif %}
+
+    <!-- Reports -->
+    <a
+      href="{% url 'organizations:organization-reports' %}"
+      class="cardbox group"
+    >
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="cardbox-icon">
+            <i class="fa-solid fa-file-alt text-xl"></i>
+          </div>
+          <span
+            class="text-lg font-semibold text-heading group-hover-text-primary"
+          >
+            {% trans "Reports" %}
+          </span>
+        </div>
+        <i
+          class="fa-solid fa-chevron-right text-label group-hover-text-primary"
+        ></i>
+      </div>
+      <p class="text-sm text-body leading-snug">
+        {% blocktrans %} Access detailed reports about families, students,
+        parents, and employees. {% endblocktrans %}
+      </p>
+    </a>
+
+    <!-- Organization Analytics -->
+    <a
+      href="{% url 'organizations:organization-analytics' %}"
+      class="cardbox group"
+    >
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="cardbox-icon">
+            <i class="fa-solid fa-chart-pie text-xl"></i>
+          </div>
+          <span
+            class="text-lg font-semibold text-heading group-hover-text-primary"
+          >
+            {% trans "Organization Analytics" %}
+          </span>
+        </div>
+        <i
+          class="fa-solid fa-chevron-right text-label group-hover-text-primary"
+        ></i>
+      </div>
+      <p class="text-sm text-body leading-snug">
+        {% blocktrans %} Visualize key performance metrics and organizational
+        trends. {% endblocktrans %}
+      </p>
+    </a>
+
+    <!-- Client Analytics -->
+    <a
+      href="{% url 'organizations:client-analytics' %}"
+      class="cardbox group"
+    >
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="cardbox-icon">
+            <i class="fa-solid fa-chart-line text-xl"></i>
+          </div>
+          <span
+            class="text-lg font-semibold text-heading group-hover-text-primary"
+          >
+            {% trans "Client Analytics" %}
+          </span>
+        </div>
+        <i
+          class="fa-solid fa-chevron-right text-label group-hover-text-primary"
+        ></i>
+      </div>
+      <p class="text-sm text-body leading-snug">
+        {% blocktrans %} Analyze client distribution, financial behavior, and
+        growth trends. {% endblocktrans %}
+      </p>
+    </a>
+
+    <!-- Staff Analytics -->
+    <!-- <a
+      href="{% url 'organizations:client-analytics' %}"
+      class="cardbox group"
+    >
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="cardbox-icon">
+            <i class="fa-solid fa-chart-line text-xl"></i>
+          </div>
+          <span
+            class="text-lg font-semibold text-heading group-hover-text-primary"
+          >
+            {% trans "Staff Analytics" %}
+          </span>
+        </div>
+        <i
+          class="fa-solid fa-chevron-right text-label group-hover-text-primary"
+        ></i>
+      </div>
+      <p class="text-sm text-body leading-snug">
+        {% blocktrans %} Analyze staff distribution, financial behavior, and
+        growth trends. {% endblocktrans %}
+      </p>
+    </a> -->
+  </div>
+</div>
+{% endblock %}

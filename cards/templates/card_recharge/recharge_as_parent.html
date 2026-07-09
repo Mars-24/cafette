@@ -1,0 +1,565 @@
+{% extends 'main.html' %}
+{% load static i18n %}
+<!--  -->
+{% block content %}
+<div class="flex flex-col gap-6">
+
+  <!-- Children List -->
+  <section class="w-full">
+    {% if card_accounts %}
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      {% for card in card_accounts %}
+      <button
+         onclick="openRechargeModal('{{ card.id }}', '{{ card.holder_first_name }} {{ card.holder_last_name }}', '{{ card.card_number }}', '{{ card.balance }}')"
+         class="bg-lightest border rounded-xl p-6 hover:shadow-lg transition-all duration-300 hover:border-primary group text-left w-full">
+
+        <!-- Avatar & Info -->
+        <div class="flex items-center gap-4 mb-4">
+          <div class="w-16 h-16 rounded-full bg-primary text-white flex items-center justify-center text-2xl font-bold group-hover:bg-secondary transition-colors">
+            {{ card.holder_first_name|first }}{{ card.holder_last_name|first }}
+          </div>
+          <div class="flex-1">
+            <h3 class="font-bold text-lg text-heading">
+              {{ card.holder_first_name }} {{ card.holder_last_name }}
+            </h3>
+            <p class="text-sm text-label">{{ card.card_number }}</p>
+          </div>
+        </div>
+
+        <!-- Balance -->
+        <div class="bg-light rounded-lg p-4 mb-4">
+          <p class="text-xs text-label uppercase mb-1">{% trans "Current Balance" %}</p>
+          <p class="text-2xl font-bold text-heading">
+            {{ card.balance }} <span class="text-base text-label">FCFA</span>
+          </p>
+        </div>
+
+        <!-- Action -->
+        <div class="flex items-center justify-between text-primary group-hover:text-secondary">
+          <span class="font-semibold">{% trans "Recharge this card" %}</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </div>
+      </button>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="bg-lightest border rounded-xl p-12 text-center">
+      <div class="text-6xl text-label mb-4">
+        <i class="fa-solid fa-user-group"></i>
+      </div>
+      <h3 class="text-xl font-bold text-heading mb-2">{% trans "No children found" %}</h3>
+      <p class="text-label">
+        {% trans "No child card is associated with your parent account." %}
+      </p>
+    </div>
+    {% endif %}
+  </section>
+
+  <!-- Back Button -->
+  <div class="flex justify-center">
+    <a href="{% url 'cards:card-recharges' %}" class="btn btn-outlined gap-2">
+      <i class="fa-solid fa-arrow-left"></i>
+      {% trans "Back to recharge list" %}
+    </a>
+  </div>
+
+</div>
+
+<!-- Recharge Modal -->
+<div id="rechargeModal"
+     class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden flex items-center justify-center z-50"
+     onclick="closeRechargeModal(event)">
+
+  <div class="bg-lightest rounded-2xl shadow-2xl max-w-xl w-full mx-4 max-h-[90vh] flex flex-col overflow-hidden"
+       onclick="event.stopPropagation()">
+
+    <!-- Header -->
+    <div class="flex justify-between items-start px-6 py-5 border-b">
+      <div>
+        <h2 class="text-xl font-semibold text-heading">
+          {% trans "Recharge Card" %}
+        </h2>
+        <p class="text-sm text-gray-500 mt-1" id="modal-child-name"></p>
+        <p class="text-xs text-gray-400" id="modal-card-number"></p>
+      </div>
+
+      <button onclick="closeRechargeModal()"
+              class="p-2 rounded-full hover-bg-light transition">
+        <i class="fa-solid fa-xmark text-lg text-gray-500"></i>
+      </button>
+    </div>
+
+    <!-- Body -->
+    <div class="overflow-y-auto px-6 py-6 space-y-6">
+
+      <!-- Balance -->
+      <div class="bg-accent rounded-xl p-5 shadow-md">
+        <p class="text-xs uppercase text-gray-500 mb-1">
+          {% trans "Current Balance" %}
+        </p>
+        <p class="text-2xl font-bold text-heading ">
+          <span id="modal-balance">0</span>
+          <span class="text-sm text-gray-500 ml-1">FCFA</span>
+        </p>
+      </div>
+
+      <!-- Form -->
+      <form id="paymentForm" class="space-y-6">
+        {% csrf_token %}
+        <input type="hidden" id="card_account_id" name="card_account_id" />
+
+        <!-- Amount Selection -->
+        <div>
+          <label class="block text-sm font-medium mb-3">
+            {% trans "Amount to recharge" %}
+          </label>
+
+          <div class="grid grid-cols-3 gap-3 mb-3">
+            <button type="button" onclick="setAmount(500)" class="btn btn-outlined">
+              500 FCFA
+            </button>
+            <button type="button" onclick="setAmount(1000)" class="btn btn-outlined">
+              1000 FCFA
+            </button>
+            <button type="button" onclick="setAmount(2000)" class="btn btn-outlined">
+              2000 FCFA
+            </button>
+            <button type="button" onclick="setAmount(5000)" class="btn btn-outlined">
+              5000 FCFA
+            </button>
+            <button type="button" onclick="setAmount(10000)" class="btn btn-outlined">
+              10000 FCFA
+            </button>
+            <button type="button" onclick="setAmount(20000)" class="btn btn-outlined">
+              20000 FCFA
+            </button>
+          </div>
+
+          <input type="number" id="amount" name="amount" required
+                 class="form-field"
+                 placeholder="{% trans 'Enter a custom amount (at least 100 FCFA)' %}" min="100">
+        </div>
+
+        <!-- Operators -->
+        <div>
+          <label class="block text-sm font-medium text-label mb-3">
+            {% trans "Choose a payment method" %}
+          </label>
+
+          <div class="grid gap-3">
+
+            <!-- Mobile Money (FedaPay - TMoney & Moov) -->
+            <div class="group border-2 border-primary rounded-xl p-4 cursor-pointer transition hover:shadow-md bg-primary/5"
+                 onclick="initiatePayment('mobile-money')">
+              <div class="flex items-center gap-4">
+                <div class="w-12 h-12 bg-lightest border rounded-lg flex items-center justify-center overflow-hidden">
+                  <i class="fa-solid fa-mobile-screen-button text-2xl text-primary"></i>
+                </div>
+                <div class="flex-1">
+                  <p class="font-medium text-heading">{% trans "Mobile Money Payment" %}</p>
+                  <p class="text-xs text-gray-500">TMoney, Moov Money (Flooz)</p>
+                </div>
+                <div class="bg-green-100 text-green-700 text-xs font-semibold px-2 py-1 rounded">
+                  {% trans "Available" %}
+                </div>
+              </div>
+            </div>
+
+            <!-- Coris Money (Coming Soon) -->
+            <div class="group border rounded-xl p-4 cursor-pointer transition hover:shadow-md opacity-60"
+                 onclick="showComingSoonPopup('Coris Money')">
+              <div class="flex items-center gap-4">
+                <div class="w-12 h-12 bg-lightest border rounded-lg flex items-center justify-center overflow-hidden">
+                  <img src="{% static 'imgs/coris-logo.png' %}" class="h-8">
+                </div>
+                <div class="flex-1">
+                  <p class="font-medium text-heading">Coris Money</p>
+                  <p class="text-xs text-gray-500">{% trans "Coming soon" %}</p>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </form>
+
+      <!-- Feedback -->
+      <div id="paymentFeedbackContainer"
+           class="hidden p-5 rounded-xl border bg-gray-50 text-center space-y-3">
+        <div id="feedbackIcon" class="text-3xl"></div>
+        <div id="feedbackText" class="text-base font-semibold"></div>
+        <div id="feedbackButtons" class="space-x-2"></div>
+        <div id="otpContainer" class="hidden"></div>
+      </div>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="border-t px-6 py-4 bg-lightest">
+      <button type="button"
+              onclick="closeRechargeModal()"
+              class="w-full py-3 rounded-lg border text-label hover-bg-light transition">
+        {% trans "Close" %}
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<!-- FedaPay Payment Modal (Fullscreen Iframe) -->
+<div id="fedapayPaymentModal"
+     class="fixed inset-0 bg-black/95 hidden z-[60]">
+
+  <!-- Header avec bouton de fermeture -->
+  <div class="absolute top-0 left-0 right-0 bg-black/80 backdrop-blur-sm px-4 py-3 flex items-center justify-between z-10">
+    <div class="flex items-center gap-3">
+      <i class="fa-solid fa-shield-halved text-green-400 text-xl"></i>
+      <div>
+        <p class="text-white font-semibold text-sm">{% trans "FedaPay Secure Payment" %}</p>
+        <p class="text-gray-400 text-xs">{% trans "Complete your payment in this window" %}</p>
+      </div>
+    </div>
+    <button onclick="closeFedaPayModal()"
+            class="text-white hover:text-red-400 transition px-3 py-2 rounded-lg hover:bg-white/10">
+      <i class="fa-solid fa-times text-xl"></i>
+    </button>
+  </div>
+
+  <!-- Iframe FedaPay -->
+  <iframe id="fedapayIframe"
+          src=""
+          class="w-full h-full border-0"
+          allow="payment"
+          sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-top-navigation">
+  </iframe>
+
+  <!-- Indicateur de chargement -->
+  <div id="fedapayLoader" class="absolute inset-0 flex items-center justify-center bg-black/95">
+    <div class="text-center">
+      <i class="fa-solid fa-spinner fa-spin text-white text-4xl mb-4"></i>
+      <p class="text-white text-lg">{% trans "Chargement de la page de paiement..." %}</p>
+    </div>
+  </div>
+</div>
+
+<!-- Coming Soon Modal -->
+<div id="comingSoonModal"
+     class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden flex items-center justify-center z-50"
+     onclick="closeComingSoonModal(event)">
+
+  <div class="bg-lightest rounded-2xl shadow-2xl max-w-md w-full mx-4 overflow-hidden"
+       onclick="event.stopPropagation()">
+
+    <div class="bg-gradient-to-br from-orange-50 to-yellow-50 px-6 py-8 text-center border-b border-orange-200">
+      <div class="w-20 h-20 mx-auto mb-4 rounded-full bg-orange-100 flex items-center justify-center">
+        <i class="fa-solid fa-clock text-4xl text-orange-500"></i>
+      </div>
+
+      <h3 class="font-bold text-orange-800 text-2xl mb-2">
+        {% trans "Coming Soon" %}
+      </h3>
+
+      <p class="text-sm text-orange-700" id="comingSoonPaymentMethod"></p>
+    </div>
+
+    <div class="px-6 py-6 text-center">
+      <p class="text-label mb-4">
+        {% trans "Mobile recharge will be available soon." %}
+      </p>
+
+      <p class="text-sm text-gray-500">
+        {% trans "This feature is currently under development and will be available very soon." %}
+      </p>
+    </div>
+
+    <div class="px-6 py-4 bg-gray-50 border-t">
+      <button onclick="closeComingSoonModal()"
+              class="w-full py-3 rounded-lg bg-orange-500 text-white font-semibold hover:bg-orange-600 transition">
+        {% trans "Got it" %}
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<style>
+  @keyframes bounce-in {
+    0% {
+      transform: scale(0.3);
+      opacity: 0;
+    }
+    50% {
+      transform: scale(1.05);
+    }
+    70% {
+      transform: scale(0.9);
+    }
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+
+  .animate-bounce-in {
+    animation: bounce-in 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  }
+</style>
+
+<script>
+  const fedapayPaymentUrl = "{% url 'cards:fedapay-payment-create' %}";
+  const csrfToken = document.querySelector("[name=csrfmiddlewaretoken]").value;
+
+  function openRechargeModal(cardId, childName, cardNumber, balance) {
+    document.getElementById('card_account_id').value = cardId;
+    document.getElementById('modal-child-name').textContent = childName;
+    document.getElementById('modal-card-number').textContent = cardNumber;
+    document.getElementById('modal-balance').textContent = balance;
+    document.getElementById('rechargeModal').classList.remove('hidden');
+    document.getElementById('rechargeModal').classList.add('flex');
+  }
+
+  function closeRechargeModal(event) {
+    if (!event || event.target === event.currentTarget) {
+      document.getElementById('rechargeModal').classList.add('hidden');
+      document.getElementById('rechargeModal').classList.remove('flex');
+      document.getElementById('paymentForm').reset();
+      document.getElementById('paymentForm').classList.remove('hidden');
+      document.getElementById('paymentFeedbackContainer').classList.add('hidden');
+    }
+  }
+
+  function showComingSoonPopup(paymentMethod) {
+    document.getElementById('comingSoonPaymentMethod').textContent = paymentMethod;
+    document.getElementById('comingSoonModal').classList.remove('hidden');
+    document.getElementById('comingSoonModal').classList.add('flex');
+  }
+
+  function closeComingSoonModal(event) {
+    if (!event || event.target === event.currentTarget) {
+      document.getElementById('comingSoonModal').classList.add('hidden');
+      document.getElementById('comingSoonModal').classList.remove('flex');
+    }
+  }
+
+  // FedaPay Modal functions
+  function openFedaPayModal(checkoutUrl, identifier) {
+    const modal = document.getElementById('fedapayPaymentModal');
+    const iframe = document.getElementById('fedapayIframe');
+    const loader = document.getElementById('fedapayLoader');
+
+    // Afficher la modal
+    modal.classList.remove('hidden');
+
+    // Charger l'URL dans l'iframe
+    iframe.src = checkoutUrl;
+
+    // Masquer le loader quand l'iframe est chargé
+    iframe.onload = () => {
+      loader.style.display = 'none';
+
+      // Surveiller les changements d'URL dans l'iframe
+      try {
+        const iframeUrl = iframe.contentWindow.location.href;
+        console.log('[DEBUG] iframe URL:', iframeUrl);
+
+        // Si l'URL contient 'callback' ou 'close', fermer la modal
+        if (iframeUrl.includes('callback') || iframeUrl.includes('close=true')) {
+          console.log('[INFO] Paiement terminé, fermeture de la modal');
+          setTimeout(() => {
+            closeFedaPayModal();
+          }, 2000);
+        }
+      } catch (e) {
+        // Erreur CORS normale, impossible d'accéder à l'URL de l'iframe
+        console.log('[DEBUG] Cannot access iframe URL (CORS)');
+      }
+    };
+
+    // Commencer le polling du statut en background
+    pollPaymentStatus(identifier, 'fedapay');
+  }
+
+  function closeFedaPayModal() {
+    const modal = document.getElementById('fedapayPaymentModal');
+    const iframe = document.getElementById('fedapayIframe');
+    const loader = document.getElementById('fedapayLoader');
+
+    // Masquer la modal
+    modal.classList.add('hidden');
+
+    // Réinitialiser l'iframe
+    iframe.src = '';
+    loader.style.display = 'flex';
+  }
+
+  function setAmount(value) {
+    document.getElementById('amount').value = value;
+  }
+
+  // Écouter les messages de l'iframe FedaPay
+  window.addEventListener('message', (event) => {
+    if (event.data && event.data.type === 'fedapay_close') {
+      console.log('[INFO] Message reçu: fermeture de la modal FedaPay');
+      closeFedaPayModal();
+    }
+  });
+
+  // Payment form handling
+  const form = document.getElementById("paymentForm");
+  const feedbackContainer = document.getElementById("paymentFeedbackContainer");
+  const feedbackText = document.getElementById("feedbackText");
+  const feedbackIcon = document.getElementById("feedbackIcon");
+  const feedbackButtons = document.getElementById("feedbackButtons");
+  const otpContainer = document.getElementById("otpContainer");
+
+  function showFeedback(message, icon, color, buttons = [], extraHTML = "") {
+    feedbackText.textContent = message;
+    feedbackIcon.className = `${icon} ${color} mx-auto animate-pulse text-4xl`;
+    feedbackButtons.innerHTML = "";
+    buttons.forEach(btn => feedbackButtons.appendChild(btn));
+    otpContainer.innerHTML = extraHTML;
+    otpContainer.classList.toggle("hidden", !extraHTML);
+    form.classList.add("hidden");
+    feedbackContainer.classList.remove("hidden");
+  }
+
+  function createButton(label, className, onClick) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = className;
+    btn.textContent = label;
+    btn.onclick = onClick;
+    return btn;
+  }
+
+  function showError(message, buttons = []) {
+    const retryBtn = createButton("{% trans 'Réessayer' %}", "btn btn-outlined-danger", () => {
+      feedbackContainer.classList.add("hidden");
+      form.classList.remove("hidden");
+    });
+    showFeedback(message, "fa-solid fa-triangle-exclamation", "text-red-600", [retryBtn, ...buttons]);
+  }
+
+  function showSuccess() {
+    showFeedback(
+      "{% trans 'Payment ompleted successfully!' %}",
+      "fa-solid fa-check-circle",
+      "text-green-600",
+      [createButton("{% trans 'Fermer' %}", "btn btn-primary", () => {
+        closeRechargeModal();
+        location.reload();
+      })]
+    );
+  }
+
+  function pollPaymentStatus(identifier, paymentType = 'fedapay') {
+    const statusUrl = `/cards/${paymentType}/payment/status/${identifier}/`;
+    const interval = 3000;
+    const timeout = 180000; // 3 minutes for FedaPay
+    const start = Date.now();
+
+    function poll() {
+      if (Date.now() - start > timeout) {
+        // Fermer la modal FedaPay si elle est ouverte
+        closeFedaPayModal();
+        // Afficher l'erreur dans la modal de recharge
+        openRechargeModal(
+          document.getElementById('card_account_id').value,
+          document.getElementById('modal-child-name').textContent,
+          document.getElementById('modal-card-number').textContent,
+          document.getElementById('modal-balance').textContent
+        );
+        showError("{% trans 'The payment expired. Please try again.' %}");
+        return;
+      }
+
+      fetch(statusUrl)
+        .then(res => res.ok ? res.json() : null)
+        .then(data => {
+          if (!data) return setTimeout(poll, interval);
+
+          if (data.status === "completed") {
+            // Fermer la modal FedaPay
+            closeFedaPayModal();
+            // Afficher le succès
+            showSuccess();
+          } else if (["failed", "canceled"].includes(data.status)) {
+            // Fermer la modal FedaPay
+            closeFedaPayModal();
+            // Réouvrir la modal de recharge avec l'erreur
+            openRechargeModal(
+              document.getElementById('card_account_id').value,
+              document.getElementById('modal-child-name').textContent,
+              document.getElementById('modal-card-number').textContent,
+              document.getElementById('modal-balance').textContent
+            );
+            showError(data.message || "{% trans 'The paymnet failed' %}");
+          } else {
+            // Continuer le polling
+            setTimeout(poll, interval);
+          }
+        })
+        .catch(() => setTimeout(poll, interval));
+    }
+
+    setTimeout(poll, 2000);
+  }
+
+  function initiatePayment(paymentType) {
+    const amount = document.getElementById("amount").value;
+    const cardAccountId = document.getElementById("card_account_id").value;
+
+    if (!amount || amount < 100) {
+      showError("{% trans 'Please enter a valid amount (minimum 100 FCFA)' %}");
+      return;
+    }
+
+    if (paymentType === 'mobile-money') {
+      initiateFedaPayPayment(cardAccountId, amount);
+    }
+  }
+
+  function initiateFedaPayPayment(cardAccountId, amount) {
+    const payload = {
+      card_account_id: cardAccountId,
+      amount: parseInt(amount),
+      payment_method: 'mtn' // Par défaut FedaPay mode mtn (TMoney)
+    };
+
+    showFeedback(
+      "{% trans 'Creating the transaction...' %}",
+      "fa-solid fa-hourglass fa-spin",
+      "text-blue-600"
+    );
+
+    fetch(fedapayPaymentUrl, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-CSRFToken": csrfToken,
+      },
+      body: JSON.stringify(payload),
+    })
+    .then(res => res.json())
+    .then(result => {
+      if (result.error) {
+        showError(result.error);
+        return;
+      }
+
+      // Ouvrir FedaPay dans une modal plein écran
+      if (result.checkout_url) {
+        closeRechargeModal();
+        openFedaPayModal(result.checkout_url, result.identifier);
+      } else {
+        showError("{% trans 'Payment URL unavailable' %}");
+      }
+    })
+    .catch((error) => {
+      console.error('Payment error:', error);
+      showError("{% trans 'Network error. Please try again.' %}");
+    });
+  }
+</script>
+{% endblock %}

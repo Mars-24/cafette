@@ -1,0 +1,288 @@
+{% extends "main.html" %}
+{% load i18n %}
+{% load static %}
+
+{% block content %}
+<div class="flex flex-col gap-4">
+    <!-- Header -->
+    <div class="header-bar">
+        <div class="flex items-center gap-4 w-full max-w-7xl">
+            <span class="header-icon">
+                <i class="{{ model_icon }}"></i>
+            </span>
+            <p class="text-sm text-body leading-relaxed w-full">
+                {{ header_paragraph }}
+            </p>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        <a href="#card-accounts" class="p-4 bg-lightest rounded-xl border-l-4 border-blue-500 hover:border-blue-600 flex justify-between gap-3 items-center shadow-md hover:shadow-lg transition-all duration-300 group cursor-pointer">
+            <div>
+                <p class="font-semibold">{% trans "Total Cards" %}</p>
+                <div class="mt-1.5">
+                    <div class="bg-blue-100 px-3 py-1.5 rounded-lg inline-flex text-sm gap-2">
+                        <span class="font-semibold">{{ total_cards }}</span>
+                    </div>
+                </div>
+            </div>
+            <span class="bg-blue-100 p-3 px-4 rounded-xl">
+                <i class="fa-solid fa-credit-card text-blue-500 group-hover:text-blue-600 text-2xl"></i>
+            </span>
+        </a>
+
+        <a href="#card-accounts" class="p-4 bg-lightest rounded-xl border-l-4 border-green-500 hover:border-green-600 flex justify-between gap-3 items-center shadow-md hover:shadow-lg transition-all duration-300 group cursor-pointer">
+            <div>
+                <p class="font-semibold">{% trans "Total Balance" %}</p>
+                <div class="mt-1.5">
+                    <div class="bg-green-100 px-3 py-1.5 rounded-lg inline-flex text-sm gap-2">
+                        <span class="font-semibold">{{ total_balance|floatformat:0 }} FCFA</span>
+                    </div>
+                </div>
+            </div>
+            <span class="bg-green-100 p-3 px-4 rounded-xl">
+                <i class="fa-solid fa-coins text-green-500 group-hover:text-green-600 text-2xl"></i>
+            </span>
+        </a>
+
+        <a href="#card-accounts" class="p-4 bg-lightest rounded-xl border-l-4 border-orange-500 hover:border-orange-600 flex justify-between gap-3 items-center shadow-md hover:shadow-lg transition-all duration-300 group cursor-pointer">
+            <div>
+                <p class="font-semibold">{% trans "Children" %}</p>
+                <div class="mt-1.5">
+                    <div class="bg-orange-100 px-3 py-1.5 rounded-lg inline-flex text-sm gap-2">
+                        <span class="font-semibold">{{ students.count }}</span>
+                    </div>
+                </div>
+            </div>
+            <span class="bg-orange-100 p-3 px-4 rounded-xl">
+                <i class="fa-solid fa-children text-orange-500 group-hover:text-orange-600 text-2xl"></i>
+            </span>
+        </a>
+    </div>
+    
+
+    <!-- Children Section -->
+    <!-- <div class="bg-lightest border rounded-xl shadow-md p-4">
+        <h3 class="text-md font-semibold text-heading mb-2 flex items-center gap-2">
+            <i class="fa-solid fa-children"></i>
+            {% trans "Children" %}
+        </h3>
+
+        {% if students %}
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border rounded-lg text-xs">
+                <thead class="bg-light text-heading text-sm">
+                    <tr>
+                        <th class="p-4">{% trans "Full Name" %}</th>
+                        <th class="p-4">{% trans "Class" %}</th>
+                        <th class="p-4">{% trans "Gender" %}</th>
+                        <th class="p-4">{% trans "Allergies" %}</th>
+                    </tr>
+                </thead>
+                <tbody class="border">
+                    {% for student in students %}
+                    <tr class="text-sm group hover:bg-slate-50">
+                        <td class="p-4 font-medium">{{ student.first_name }} {{ student.last_name }}</td>
+                        <td class="p-4">{{ student.classroom|default:"-" }}</td>
+                        <td class="p-4">{{ student.get_gender_display|default:"-" }}</td>
+                        <td class="p-4">{{ student.allergies|default:"-" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-label">{% trans "No children found." %}</p>
+        {% endif %}
+    </div> -->
+
+    <!-- Card Accounts Section -->
+    <div id="card-accounts" class="bg-lightest border rounded-xl shadow-md p-3">
+        <h3 class="text-md font-semibold text-heading mb-2 flex items-center gap-2">
+            <i class="fa-solid fa-credit-card"></i>
+            {% trans "Card Accounts" %}
+        </h3>
+
+        {% if not card_accounts %}
+        <div
+            class="py-20 bg-light border rounded-xl flex flex-col flex-grow justify-center items-center gap-2"
+        >
+            <span class="p-4 rounded-full bg-accent text-3xl text-primary">
+            <i class="fa-solid fa-inbox"></i>
+            </span>
+            <p class="text-sm text-muted">{% trans "No data was found" %}</p>
+        </div>
+        {% else %}
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border rounded-lg text-xs">
+                <thead class="bg-light text-heading">
+                    <tr>
+                        <th class="p-4">{% trans "Card N°" %}</th>
+                        <th class="p-4">{% trans "Name" %}</th>
+                        <th class="p-4">{% trans "Balance" %}</th>
+                        <th class="p-4">{% trans "Status" %}</th>
+                    </tr>
+                </thead>
+                <tbody class="border">
+                    {% for card in card_accounts %}
+                    <tr class="group hover:bg-blue-50 transition-colors">
+                        <td class="p-4">
+                            <a href="{% url 'cards:card-account-detail-alt' card.id %}" class="block w-full h-full">
+                                {{ card.card_number }}
+                            </a>
+                        </td>
+
+                        <td class="p-4">
+                            <a href="{% url 'cards:card-account-detail-alt' card.id %}" class="block w-full h-full">
+                                {{ card.holder_first_name }} {{ card.holder_last_name }}
+                            </a>
+                        </td>
+
+                        <td class="p-4 font-semibold
+                            {% if card.balance > 0 %}
+                                text-green-600
+                            {% elif card.balance < 0 %}
+                                text-red-600
+                            {% else %}
+                                text-gray-400
+                            {% endif %}
+                        ">
+                            <a href="{% url 'cards:card-account-detail-alt' card.id %}" class="block w-full h-full">
+                                {{ card.balance|floatformat:0 }} FCFA
+                            </a>
+                        </td>
+
+                        <td class="p-4">
+                            <a href="{% url 'cards:card-account-detail-alt' card.id %}" class="block w-full h-full">
+                                {% if card.is_active %}
+                                    <span class="px-2 py-1 rounded-full text-xs bg-green-100 text-green-700">
+                                        {% trans "Active" %}
+                                    </span>
+                                {% else %}
+                                    <span class="px-2 py-1 rounded-full text-xs bg-red-100 text-red-700">
+                                        {% trans "Inactive" %}
+                                    </span>
+                                {% endif %}
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Recent Card Recharges -->
+    <div class="bg-lightest min-h-80 border rounded-xl shadow-md p-3">
+        <div class="mb-3 flex justify-between items-center gap-2">
+            <h3 class="text-md font-semibold text-heading flex items-center gap-2">
+                <i class="fa-solid fa-coins"></i>
+                {% trans "Recent Card Recharges" %}
+            </h3>
+            <a href="{% url 'cards:recharge-as-parent' %}" class="btn btn-primary w-fit gap-2 text-sm">
+                <i class="fa-solid fa-plus"></i> <span class="inline">{% trans "Card Recharge" %}</span>
+            </a>
+        </div>
+        {% if not recent_recharges %}
+        <div
+            class="py-20 bg-light border rounded-xl flex flex-col flex-grow justify-center items-center gap-2"
+        >
+            <span class="p-4 rounded-full bg-accent text-3xl text-primary">
+            <i class="fa-solid fa-inbox"></i>
+            </span>
+            <p class="text-sm text-muted">{% trans "No data was found" %}</p>
+        </div>
+        {% else %}
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border rounded-lg text-xs">
+                <thead class="bg-light text-heading">
+                    <tr>
+                        <th class="p-3">{% trans "Date" %}</th>
+                        <th class="p-3">{% trans "Child" %}</th>
+                        <th class="p-3">{% trans "Amount" %}</th>
+                        <th class="p-3">{% trans "Method" %}</th>
+                    </tr>
+                </thead>
+                <tbody class="border">
+                    {% for recharge in recent_recharges %}
+                    <tr class="group hover:bg-slate-50">
+                        <td class="p-3">{{ recharge.created_at|date:"d/m/Y H:i" }}</td>
+                        <td class="p-3 font-medium">
+                            {% if recharge.card_account.student %}
+                                {{ recharge.card_account.student.first_name }}
+                            {% else %}
+                                {{ recharge.card_account.holder_first_name }}
+                            {% endif %}
+                        </td>
+                        <td class="p-3 font-semibold">{{ recharge.amount|floatformat:0 }} FCFA</td>
+                        <td class="p-3">{{ recharge.get_payment_method_display }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+    </div>
+    
+    <!-- Recent Purchases -->
+    <div class="bg-lightest min-h-80 border rounded-xl shadow-md p-3">
+        <h3 class="text-md font-semibold text-heading mb-2 flex items-center gap-2">
+            <i class="fa-solid fa-shopping-cart"></i>
+            {% trans "Recent Purchases" %}
+        </h3>
+        {% if not recent_purchases %}
+        <div
+            class="py-20 bg-light border rounded-xl flex flex-col flex-grow justify-center items-center gap-2"
+        >
+            <span class="p-4 rounded-full bg-accent text-3xl text-primary">
+            <i class="fa-solid fa-inbox"></i>
+            </span>
+            <p class="text-sm text-muted">{% trans "No data was found" %}</p>
+        </div>
+        {% else %}
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border rounded-lg text-xs">
+                <thead class="bg-light text-heading">
+                    <tr>
+                        <th class="p-3">{% trans "Date" %}</th>
+                        <th class="p-3">{% trans "Child" %}</th>
+                        <th class="p-3">{% trans "Items" %}</th>
+                        <th class="p-3">{% trans "Amount" %}</th>
+                    </tr>
+                </thead>
+                <tbody class="border">
+                    {% for purchase in recent_purchases %}
+                    <tr class="group hover:bg-blue-50 cursor-pointer transition-colors" onclick="window.location.href='{% url 'cards:card-purchase-detail' purchase.id %}'">
+                        <td class="p-3">{{ purchase.created_at|date:"d/m/Y H:i" }}</td>
+                        <td class="p-3 font-medium">
+                            {% if purchase.card_account.student %}
+                                {{ purchase.card_account.student.first_name }}
+                            {% else %}
+                                {{ purchase.card_account.holder_first_name }}
+                            {% endif %}
+                        </td>
+                        <td class="p-3">
+                            {% if purchase.items.exists %}
+                                <ul class="list-disc pl-4">
+                                {% for item in purchase.items.all %}
+                                    <li>
+                                        {{ item.sale_item.product_stock.product.name }} × {{ item.quantity }}
+                                    </li>
+                                {% endfor %}
+                                </ul>
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td class="p-3 font-semibold">{{ purchase.total_amount|floatformat:0 }} FCFA</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

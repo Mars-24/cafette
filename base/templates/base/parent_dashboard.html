@@ -1,0 +1,143 @@
+{% extends 'main.html' %}
+{% load static i18n %}
+
+{% block content %}
+<div class="flex flex-col gap-6">
+  
+  <!-- Welcome Header -->
+  <header class="header-bar p-4 bg-primary/10 rounded-md">
+    <div class="flex items-center gap-3">
+      <span class="text-2xl font-semibold text-heading">
+        {% trans "Welcome, " %} {{ request.user.first_name }}!
+      </span>
+      <p class="text-sm text-body">
+        {% trans "Here are your main links to manage your children, cards, and purchases." %}
+      </p>
+    </div>
+  </header>
+
+  <!-- Parent Links Grid -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mt-4">
+
+    <a href="{% url 'organizations:student-profile-list' %}" class="cardbox group">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="cardbox-icon">
+            <i class="fa-solid fa-user-graduate text-xl"></i>
+          </div>
+          <span class="text-lg font-semibold text-heading group-hover-text-primary">
+            {% trans "Children" %}
+          </span>
+        </div>
+        <i class="fa-solid fa-chevron-right text-label group-hover-text-primary"></i>
+      </div>
+      <p class="text-sm text-body leading-snug">
+        {% trans "View your children's profiles, classes, and progress." %}
+      </p>
+    </a>
+
+    <a href="{% url 'cards:card-account-list' %}" class="cardbox group">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="cardbox-icon">
+            <i class="fa-solid fa-wallet text-xl"></i>
+          </div>
+          <span class="text-lg font-semibold text-heading group-hover-text-primary">
+            {% trans "Wallets" %}
+          </span>
+        </div>
+        <i class="fa-solid fa-chevron-right text-label group-hover-text-primary"></i>
+      </div>
+      <p class="text-sm text-body leading-snug">
+        {% trans "Check your wallet balances and linked cards." %}
+      </p>
+    </a>
+
+    <a href="{% url 'cards:card-recharge-list' %}" class="cardbox group">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="cardbox-icon">
+            <i class="fa-solid fa-money-bill-wave text-xl"></i>
+          </div>
+          <span class="text-lg font-semibold text-heading group-hover-text-primary">
+            {% trans "Recharges" %}
+          </span>
+        </div>
+        <i class="fa-solid fa-chevron-right text-label group-hover-text-primary"></i>
+      </div>
+      <p class="text-sm text-body leading-snug">
+        {% trans "Add funds to your children's wallets." %}
+      </p>
+    </a>
+
+    <a href="{% url 'stores:purchase-list' %}" class="cardbox group">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="cardbox-icon">
+            <i class="fa-solid fa-cart-shopping text-xl"></i>
+          </div>
+          <span class="text-lg font-semibold text-heading group-hover-text-primary">
+            {% trans "Purchases" %}
+          </span>
+        </div>
+        <i class="fa-solid fa-chevron-right text-label group-hover-text-primary"></i>
+      </div>
+      <p class="text-sm text-body leading-snug">
+        {% trans "View past purchases made by your children." %}
+      </p>
+    </a>
+
+    <a href="{% url 'stores:product-list' %}" class="cardbox group">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="cardbox-icon">
+            <i class="fa-solid fa-box text-xl"></i>
+          </div>
+          <span class="text-lg font-semibold text-heading group-hover-text-primary">
+            {% trans "Products" %}
+          </span>
+        </div>
+        <i class="fa-solid fa-chevron-right text-label group-hover-text-primary"></i>
+      </div>
+      <p class="text-sm text-body leading-snug">
+        {% trans "Browse available products and school items." %}
+      </p>
+    </a>
+
+    <a href="{% url 'organizations:parent-profile-detail' request.user.parent_profile.id %}" class="cardbox group">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="cardbox-icon">
+            <i class="fa-solid fa-user-shield text-xl"></i>
+          </div>
+          <span class="text-lg font-semibold text-heading group-hover-text-primary">
+            {% trans "My Profile" %}
+          </span>
+        </div>
+        <i class="fa-solid fa-chevron-right text-label group-hover-text-primary"></i>
+      </div>
+      <p class="text-sm text-body leading-snug">
+        {% trans "View and edit your parent profile." %}
+      </p>
+    </a>
+
+    <a href="{% url 'base:contact' %}" class="cardbox group">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="cardbox-icon">
+            <i class="fa-solid fa-envelope text-xl"></i>
+          </div>
+          <span class="text-lg font-semibold text-heading group-hover-text-primary">
+            {% trans "Nous contacter" %}
+          </span>
+        </div>
+        <i class="fa-solid fa-chevron-right text-label group-hover-text-primary"></i>
+      </div>
+      <p class="text-sm text-body leading-snug">
+        {% trans "Envoyez-nous un message et nous vous répondrons." %}
+      </p>
+    </a>
+
+  </div>
+</div>
+{% endblock %}

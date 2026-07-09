@@ -1,0 +1,76 @@
+{% extends "main.html" %} {% load i18n static %}
+<!--  -->
+{% block content %}
+<div class="flex flex-col gap-4">
+  <!-- Header -->
+  <div class="header-bar">
+    <div class="flex items-center gap-4 w-full max-w-7xl">
+      <span class="header-icon">
+        <i class="{{ model_icon }}"></i>
+      </span>
+      <p class="text-sm text-body leading-relaxed w-full">
+        {{ header_paragraph }}
+      </p>
+    </div>
+  </div>
+
+  <div class="flex justify-between gap-4">
+    <div></div>
+    <!-- <a
+      class="btn btn-lime-accent flex flex-grow md:min-w-48 items-center gap-2"
+      href="{% url 'cards:fedapay-transactions-verify' %}"
+      onclick="return confirm('Verify pending transactions?');"
+    >
+      <i class="fa-solid fa-check-double" id="batchVerifyIcon"></i>
+      {% trans "Verify Payments" %}
+    </a> -->
+      <button
+        onclick="openRechargeModal('{{ card_account.id }}', '{{ card_account.holder_first_name }} {{ card_account.holder_last_name }}', '{{ card_account.card_number }}', '{{ card_account.balance }}')"
+        class="btn btn-primary w-fit gap-2 text-sm"
+      >
+        <i class="fa-solid fa-plus"></i>
+        <span class="inline">{% trans "Recharge my card" %}</span>
+      </button>
+  </div>
+
+  <!-- Recharges -->
+  {% if not recharges %}
+  <div
+    class="py-60 bg-lightest border h-full rounded-xl flex flex-col flex-grow justify-center items-center gap-2"
+  >
+    <span class="p-4 rounded-full bg-accent text-3xl text-primary">
+      <i class="fa-solid fa-inbox"></i>
+    </span>
+    <p class="text-sm text-muted">{% trans "No data was found" %}</p>
+  </div>
+  {% else %}
+  <div class="overflow-x-auto">
+    <table class="w-full text-left border rounded-lg text-xs">
+      <thead class="bg-light text-heading">
+        <tr>
+          <th class="p-3">{% trans "Date" %}</th>
+          <th class="p-3">{% trans "Amount" %}</th>
+          <th class="p-3">{% trans "Method" %}</th>
+          <th class="p-3">{% trans "Status" %}</th>
+        </tr>
+      </thead>
+      <tbody class="border">
+        {% for obj in recharges %}
+        <tr class="group hover:bg-slate-50">
+          <td class="p-3">{{ obj.created_at|date:"d/m/Y H:i" }}</td>
+          <td class="p-3 font-semibold">{{ obj.amount|floatformat:0 }} FCFA</td>
+          <td class="p-3">{{ obj.get_payment_method_display }}</td>
+          <td class="p-3">
+            {% include "badges/_status_badge.html" with value=obj.status %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  <!-- Mobile Recharge Modal -->
+  {% include "card_recharge/_recharge_modal.html" %}
+</div>
+{% endblock %}

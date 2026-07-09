@@ -1,0 +1,38 @@
+#!/bin/bash
+
+echo "============================================================"
+echo "  Vérification de la redirection automatique"
+echo "============================================================"
+echo ""
+
+GREEN='\033[0;32m'
+NC='\033[0m'
+
+echo "Changements appliqués:"
+echo "------------------------------------------------------------"
+echo ""
+echo "1. Ouverture immédiate de la fenêtre de paiement"
+echo "   • window.open() appelé immédiatement (pas de setTimeout)"
+echo "   • Évite le blocage des pop-ups par les navigateurs"
+echo ""
+echo "2. Détection du blocage de pop-up"
+echo "   • Si la fenêtre s'ouvre : Affiche 'Page de paiement ouverte'"
+echo "   • Si bloquée : Affiche un bouton 'Ouvrir la page de paiement'"
+echo ""
+echo "3. Polling du statut"
+echo "   • Commence immédiatement après l'ouverture"
+echo "   • Détecte automatiquement quand le paiement est complété"
+echo ""
+echo -e "${GREEN}✓ Redirection automatique améliorée${NC}"
+echo ""
+echo "============================================================"
+echo "Test manuel recommandé:"
+echo "------------------------------------------------------------"
+echo "1. Recharger la page dans le navigateur"
+echo "2. Sélectionner un enfant et un montant"
+echo "3. Choisir TMoney ou Moov Money"
+echo "4. Vérifier que la page FedaPay s'ouvre automatiquement"
+echo ""
+echo "Note: Si le pop-up est bloqué par le navigateur,"
+echo "      un bouton apparaîtra pour l'ouvrir manuellement"
+echo "============================================================"

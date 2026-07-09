@@ -1,0 +1,43 @@
+{% extends "main.html" %} {% block content %}
+<div class="w-full flex flex-col items-center gap-6 mt-10">
+  <!-- Header -->
+  <div
+    class="flex flex-col items-center gap-2 bg-accent p-6 rounded-xl shadow-md w-full max-w-md text-center"
+  >
+    <i class="fas fa-check-circle text-5xl text-lime-accent"></i>
+    <h2 class="text-2xl font-semibold text-heading">Payment Successful</h2>
+    <span class="text-sm text-label">Thank you for your payment.</span>
+  </div>
+
+  <!-- Payment Details Box -->
+  <div
+    class="bg-lightest p-6 rounded-xl shadow-md flex flex-col gap-3 w-full max-w-md text-sm"
+  >
+    <ul class="flex flex-col gap-2">
+      <li><b>Amount:</b> {{ object.amount }} FCFA</li>
+      {% if network %}
+      <li><b>Network:</b> {{ object.network }}</li>
+      {% endif %} {% if phone %}
+      <li><b>Phone:</b> {{ object.phone }}</li>
+      {% endif %} {% if reference %}
+      <li><b>Reference:</b> {{ object.reference }}</li>
+      {% endif %}
+      <li>
+        <b>Status:</b>
+        <!--  -->
+        {% include "badges/_status_badge.html" with value=object.status %}
+      </li>
+    </ul>
+  </div>
+
+  <!-- Back Button -->
+  <div class="w-full max-w-md flex justify-center mt-4">
+    <a
+      href="/"
+      class="btn btn-primary px-6 py-3 text-white rounded-xl shadow-md hover:bg-primary-dark"
+    >
+      Go Back Home
+    </a>
+  </div>
+</div>
+{% endblock %}

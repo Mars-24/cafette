@@ -1,0 +1,205 @@
+{% extends 'main.html' %}
+{% load static i18n permission_tags %}
+{% block content %}
+<div class="flex flex-col gap-4">
+  <!-- Header -->
+  <header class="header-bar">
+    <div class="flex items-center gap-4 w-full max-w-7xl">
+      <span class="header-icon">
+         <i class="{{ model_icon }}"></i>
+      </span>
+      <p class="text-sm w-full max-w-7xl text-body">
+        {{ header_paragraph }}
+      </p>
+    </div>
+  </header>
+
+<!-- Organization Bricks -->
+<div>
+  <h2 class="text-xl font-semibold text-heading mb-4">
+    {% trans "Organization End Users" %}
+  </h2>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+
+    {% if request.current_organization.organization_type == 'school' %}
+
+    <!-- Families -->
+    <a href="{% url 'organizations:family-list' %}" class="cardbox group">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="cardbox-icon">
+            <i class="fa-solid fa-people-roof text-xl"></i>
+          </div>
+          <span class="text-lg font-semibold text-heading group-hover-text-primary">
+            {% trans "Families" %}
+          </span>
+        </div>
+        <i class="fa-solid fa-chevron-right text-label group-hover-text-primary"></i>
+      </div>
+      <p class="text-sm text-body leading-snug">
+        {% trans "Manage family profiles and relationships across your organization." %}
+      </p>
+    </a>
+
+    <!-- Parent Profiles -->
+    <a href="{% url 'organizations:parent-profile-list' %}" class="cardbox group">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="cardbox-icon">
+            <i class="fa-solid fa-user-shield text-xl"></i>
+          </div>
+          <span class="text-lg font-semibold text-heading group-hover-text-primary">
+            {% trans "Parent Profiles" %}
+          </span>
+        </div>
+        <i class="fa-solid fa-chevron-right text-label group-hover-text-primary"></i>
+      </div>
+      <p class="text-sm text-body leading-snug">
+        {% trans "View and manage parent profiles connected to students and families." %}
+      </p>
+    </a>
+
+    <!-- Student Profiles -->
+    <a href="{% url 'organizations:student-profile-list' %}" class="cardbox group">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="cardbox-icon">
+            <i class="fa-solid fa-graduation-cap text-xl"></i>
+          </div>
+          <span class="text-lg font-semibold text-heading group-hover-text-primary">
+            {% trans "Student Profiles" %}
+          </span>
+        </div>
+        <i class="fa-solid fa-chevron-right text-label group-hover-text-primary"></i>
+      </div>
+      <p class="text-sm text-body leading-snug">
+        {% trans "Manage student records, enrollments, and academic profiles." %}
+      </p>
+    </a>
+
+    <!-- Classrooms -->
+    <a href="{% url 'organizations:classroom-list' %}" class="cardbox group">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="cardbox-icon">
+            <i class="fa-solid fa-chalkboard-teacher text-xl"></i>
+          </div>
+          <span class="text-lg font-semibold text-heading group-hover-text-primary">
+            {% trans "Classrooms" %}
+          </span>
+        </div>
+        <i class="fa-solid fa-chevron-right text-label group-hover-text-primary"></i>
+      </div>
+      <p class="text-sm text-body leading-snug">
+        {% trans "View and manage your organization's classrooms, schedules, and assigned teachers." %}
+      </p>
+    </a>
+
+    
+    {% endif %}
+    <!-- Employee Profiles -->
+    <a href="{% url 'organizations:employee-profile-list' %}" class="cardbox group">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="cardbox-icon">
+            <i class="fa-solid fa-user-tie text-xl"></i>
+          </div>
+          <span class="text-lg font-semibold text-heading group-hover-text-primary">
+            {% trans "Employee Profiles" %}
+          </span>
+        </div>
+        <i class="fa-solid fa-chevron-right text-label group-hover-text-primary"></i>
+      </div>
+      <p class="text-sm text-body leading-snug">
+        {% trans "View and manage your organization's employees and roles." %}
+      </p>
+    </a>
+
+    <!-- Vendors -->
+    <a href="{% url 'staff:staff-profile-list' %}?staff_type=vendor" class="cardbox group">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="cardbox-icon">
+            <i class="fa-solid fa-user-tag text-xl"></i>
+          </div>
+          <span class="text-lg font-semibold text-heading group-hover-text-primary">
+            {% trans "Vendors" %}
+          </span>
+        </div>
+        <i class="fa-solid fa-chevron-right text-label group-hover-text-primary"></i>
+      </div>
+      <p class="text-sm text-body leading-snug">
+        {% trans "Manage vendors supplying goods and services to your organization." %}
+      </p>
+    </a>
+    
+    <!-- Cashiers -->
+    <a href="{% url 'staff:staff-profile-list' %}?staff_type=cashier" class="cardbox group">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="cardbox-icon">
+            <i class="fa-solid fa-cash-register text-xl"></i>
+          </div>
+          <span class="text-lg font-semibold text-heading group-hover-text-primary">
+            {% trans "Cashiers" %}
+          </span>
+        </div>
+        <i class="fa-solid fa-chevron-right text-label group-hover-text-primary"></i>
+      </div>
+      <p class="text-sm text-body leading-snug">
+        {% trans "Manage cashier staff handling transactions and POS operations." %}
+      </p>
+    </a>
+    
+    <!-- Supervisors -->
+    <a href="{% url 'staff:staff-profile-list' %}?staff_type=supervisor" class="cardbox group">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="cardbox-icon">
+            <i class="fa-solid fa-user-tie text-xl"></i>
+          </div>
+          <span class="text-lg font-semibold text-heading group-hover-text-primary">
+            {% trans "Supervisors" %}
+          </span>
+        </div>
+        <i class="fa-solid fa-chevron-right text-label group-hover-text-primary"></i>
+      </div>
+      <p class="text-sm text-body leading-snug">
+        {% trans "Oversee staff, manage operations, and approve workflows." %}
+      </p>
+    </a>
+
+  </div>
+</div>
+
+<!-- POS Section -->
+<div>
+  <h2 class="text-xl font-semibold text-heading mb-4">
+    {% trans "Point of Sale" %}
+  </h2>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+    <a href="{% url 'stores:store-reports' %}" class="cardbox group">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="cardbox-icon">
+            <i class="fa-solid fa-cash-register text-xl"></i>
+          </div>
+          <span class="text-lg font-semibold text-heading group-hover-text-primary">
+            {% trans "Point of Sale" %}
+          </span>
+        </div>
+        <i class="fa-solid fa-chevron-right text-label group-hover-text-primary"></i>
+      </div>
+
+      <p class="text-sm text-body leading-snug">
+        {% trans "Process sales, update stock, and generate receipts for students and staff." %}
+      </p>
+    </a>
+  </div>
+</div>
+
+
+</div>
+{% endblock %}

@@ -1,0 +1,541 @@
+{% extends 'main.html' %} {% load static i18n permission_tags %}
+<!--  -->
+{% block content %}
+<div class="flex flex-col md:flex-row gap-4">
+  <!-- Products List -->
+  <section class="w-full flex-1">
+    <div class="w-full flex justify-between items-center gap-2 mb-4">
+      <div class="w-full flex max-w-4xl gap-2">
+        <input
+          type="text"
+          id="product-search"
+          placeholder="{% trans 'Search products...' %}"
+          class="form-field flex-grow"
+          onkeyup="
+            filterProducts();
+            toggleClearButton();
+          "
+        />
+        <select
+          id="category-filter"
+          class="form-field flex-grow"
+          onchange="
+            filterSubcategories();
+            filterProducts();
+            toggleClearButton();
+          "
+        >
+          <option value="">{% trans 'All Categories' %}</option>
+          {% for category in categories %}
+          <option value="{{ category.id }}">{{ category.name }}</option>
+          {% endfor %}
+        </select>
+        <select
+          id="subcategory-filter"
+          class="form-field flex-grow"
+          onchange="
+            filterProducts();
+            toggleClearButton();
+          "
+        >
+          <option value="">{% trans 'All Subcategories' %}</option>
+          {% for subcategory in subcategories %}
+          <option
+            value="{{ subcategory.id }}"
+            data-category-id="{{ subcategory.category_id }}"
+          >
+            {{ subcategory.name }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Clear Button -->
+      <button
+        type="button"
+        id="{{ container_id }}_clear_filter_btn"
+        class="btn btn-lime-accent hidden"
+        onclick="resetFilters()"
+      >
+        <i class="fa-solid fa-refresh"></i>
+      </button>
+    </div>
+
+    {% if not product_stocks %}
+    <div
+      class="py-60 bg-lightest border h-full rounded-xl flex flex-col flex-grow justify-center items-center gap-2"
+    >
+      <span class="p-4 rounded-full bg-accent text-3xl text-primary">
+        <i class="fa-solid fa-inbox"></i>
+      </span>
+      <p class="text-sm text-muted">
+        {% blocktrans %} No Product Was Found {% endblocktrans %}
+      </p>
+    </div>
+    {% else %}
+    <div
+      id="products-grid"
+      class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
+    >
+      {% for stock in product_stocks %}
+      <div
+        class="flex flex-col rounded-2xl border bg-white shadow-sm product-card group relative overflow-hidden"
+        data-name="{{ stock.product.name|lower }}"
+        data-code="{{ stock.product.code_name|lower }}"
+        data-stock-id="{{ stock.id }}"
+        data-subcategory="{{ stock.product.subcategory.id }}"
+        data-category="{{ stock.product.subcategory.category.id }}"
+      >
+        <div class="relative h-36">
+          {% if stock.product.image %}
+          <img
+            src="{{ stock.product.image.url }}"
+            alt="{{ stock.product.name }}"
+            class="w-full h-36 object-cover mb-2"
+          />
+          {% else %}
+          <div
+            class="w-full h-36 flex items-center justify-center bg-gray-100 text-gray-400 mb-2 rounded"
+          >
+            <i class="{{ stock.product.model_icon }} text-3xl"></i>
+          </div>
+          {% endif %}
+
+          <!-- Add to Cart Button -->
+          <button
+            class="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-full shadow-lg transition-all duration-300 active:scale-95 bg-secondary text-white hover:scale-110 hover:bg-primary"
+            onclick="addToCart('{{ stock.id }}','{{ stock.product.name }}', {{ stock.effective_price|default:0 }})"
+          >
+            <i class="fa-solid fa-cart-shopping"></i>
+          </button>
+
+          <!-- Category Badge -->
+          <div
+            class="absolute bottom-2 left-2 bg-lime-400 bg-opacity-50 text-green-900 text-xs px-2 py-1 rounded-full shadow"
+          >
+            {{ stock.product.subcategory.category.name }}
+          </div>
+        </div>
+
+        <div class="p-4 border-t">
+          <h3 class="font-semibold text-sm">{{ stock.product.name }}</h3>
+          <p class="text-xs text-gray-500">
+            Code : {{ stock.product.code_name }}
+          </p>
+          <p
+            class="text-sm font-medium mt-1 group-hover:font-bold group-hover-text-lime-accent"
+          >
+            {{ stock.effective_price|default:"0.00" }}
+            <!--  -->
+            {{ stock.organization.currency }}
+          </p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </section>
+
+  <!-- Cart Summary -->
+  <section
+    class="md:sticky md:top-0 md:h-[calc(100vh-6rem)] bg-lightest lg:h-[calc(100vh-7rem)] w-full md:w-1/3 border p-4 rounded-xl flex flex-col justify-between gap-3"
+  >
+    <!-- Client / Card Account -->
+    <div class="bg-lighter border rounded-lg p-4 shadow-sm">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-sm font-semibold text-heading">
+          {% trans "Current Client" %}
+        </h3>
+        <i class="fa-solid fa-id-card text-label"></i>
+      </div>
+
+      <!--  -->
+      {% if current_card_account %}
+      <div class="flex flex-col gap-3">
+        <!-- Client Info -->
+        <div class="flex items-center gap-3">
+          <div
+            class="w-12 h-12 rounded-full shadow-md bg-lightest flex items-center justify-center"
+          >
+            <i class="fa-solid fa-user text-primary"></i>
+          </div>
+
+          <div>
+            <p class="text-sm font-medium text-heading">
+              {{ current_card_account.full_name|default:"" }}
+            </p>
+            <p class="text-xs text-body">
+              {% trans "Card #:" %}
+              <!--  -->
+              {{ current_card_account.card_number|default:"—" }}
+            </p>
+          </div>
+        </div>
+
+        <!-- Balance -->
+        <div class="pt-3 border-t">
+          <p class="text-xs text-body">{% trans "Available Balance" %}</p>
+          <p
+            class="text-lg font-semibold {% if current_card_account.balance > 0 %} text-lime-accent {% else %} text-rose-500 {% endif %}"
+          >
+            ${{ current_card_account.balance }}
+          </p>
+        </div>
+
+        {% include 'card_account/_selector.html' %}
+        <div class="space-y-1">
+          <label for="reserved_for">
+            {% trans 'Reserved for' %}
+            <span class="text-red-600 font-bold text-xl">*</span>
+          </label>
+
+          <input
+            id="reserved_for"
+            name="reserved_for"
+            type="date"
+            placeholder="{% trans 'Reserved for' %}"
+            class="form-field"
+            required
+          />
+        </div>
+
+        <!-- <a
+            href="{% url 'cards:generic-qr-scan' %}?type=card_account&next={% url 'stores:point-of-reservation' %}&require_balance=true"
+            class="btn btn-primary w-full"
+          >
+            <i class="fa-solid fa-qrcode mr-2"></i>
+            {% trans "Rescan Card" %}
+          </a> -->
+      </div>
+
+      {% else %}
+      <!-- Empty State / No client scanned yet -->
+      <div class="flex flex-col gap-3">
+        <div class="flex items-center gap-3">
+          <div
+            class="w-12 h-12 rounded-full bg-gray-200 flex items-center justify-center"
+          >
+            <i class="fa-solid fa-question text-gray-500"></i>
+          </div>
+
+          <div>
+            <p class="text-sm font-medium text-heading">
+              {% trans "No client selected" %}
+            </p>
+            <p class="text-xs text-body">{% trans "Scan card to begin" %}</p>
+          </div>
+        </div>
+
+        {% include 'card_account/_selector.html' %}
+
+        <!-- <a
+            href="{% url 'cards:generic-qr-scan' %}?type=card_account&require_balance=true"
+            class="btn btn-primary w-full modal_opener"
+            data-dialog-type="qr"
+            hx-get="{% url 'cards:generic-qr-scan' %}?type=card_account&require_balance=true"
+            hx-target="#modal_dialog"
+            hx-swap="innerHTML"
+          >
+            <i class="fa-solid fa-qrcode mr-2"></i>
+            {% trans "Scan Client Card" %}
+          </a> -->
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="h-full flex flex-col gap-3">
+      <h3 class="font-semibold text-lg">{% trans "Cart" %}</h3>
+
+      <div
+        id="cart-items"
+        class="flex flex-col flex-grow gap-2 overflow-y-auto"
+      >
+        <div
+          class="p-8 bg-accent border rounded-xl flex flex-col flex-grow justify-center items-center gap-2"
+        >
+          <span class="p-4 rounded-full bg-accent text-3xl text-primary">
+            <i class="fa-solid fa-cart-shopping"></i>
+          </span>
+          <p class="text-sm text-muted">{% trans "Cart is empty" %}</p>
+        </div>
+      </div>
+    </div>
+
+    {% if current_card_account.balance > 0 %}
+    <div class="space-y-2">
+      <div class="mt-2 flex justify-between font-semibold">
+        <span>{% trans "Total:" %}</span>
+        <span id="cart-total">$0.00</span>
+      </div>
+      <div class="flex gap-2.5">
+        <button class="btn btn-accent w-2/5" onclick="clearCart()">
+          <i class="fa fa-trash mr-2"></i>
+          {% trans "Clear" %}
+        </button>
+
+        <button
+          id="checkout-btn"
+          type="button"
+          class="btn btn-primary w-3/5"
+          onclick="checkoutCart()"
+        >
+          <i class="fa fa-credit-card mr-2"></i>
+          {% trans "Checkout" %}
+        </button>
+      </div>
+    </div>
+    {% endif %}
+  </section>
+</div>
+
+<script>
+  let cart = {};
+
+  function addToCart(id, name, price) {
+    if (!id) return;
+    if (cart[id]) {
+      cart[id].quantity += 1;
+    } else {
+      cart[id] = { name: name, price: price, quantity: 1 };
+    }
+    renderCart();
+  }
+
+  function increaseQty(id) {
+    if (!cart[id]) return;
+    cart[id].quantity += 1;
+    renderCart();
+  }
+
+  function decreaseQty(id) {
+    if (!cart[id]) return;
+    cart[id].quantity -= 1;
+    if (cart[id].quantity <= 0) delete cart[id];
+    renderCart();
+  }
+
+  function removeFromCart(id) {
+    if (!cart[id]) return;
+    delete cart[id];
+    renderCart();
+  }
+
+  function renderCart() {
+    const container = document.getElementById("cart-items");
+    container.innerHTML = "";
+    let total = 0;
+
+    if (Object.keys(cart).length === 0) {
+      container.innerHTML = `
+      <div
+        id="cart-items"
+        class="flex flex-col flex-grow gap-2 overflow-y-auto"
+      >
+        <div
+          class="p-8 bg-accent border rounded-xl flex flex-col flex-grow justify-center items-center gap-2"
+        >
+          <span class="p-4 rounded-full bg-accent text-3xl text-primary">
+            <i class="fa-solid fa-cart-shopping"></i>
+          </span>
+          <p class="text-sm text-muted">{% trans "Cart is empty" %}</p>
+        </div>
+      </div>`;
+    }
+
+    for (const id in cart) {
+      const item = cart[id];
+      const lineTotal = item.price * item.quantity;
+      total += lineTotal;
+
+      const div = document.createElement("div");
+      div.className = "flex justify-between items-center text-sm";
+
+      div.innerHTML = `
+        <div>
+          <p class="font-medium">${item.name}</p>
+          <div class="flex items-center gap-2 mt-1">
+            <button 
+              onclick="decreaseQty('${id}')"
+              class="btn btn-outlined px-2 py-0.5 rounded-md"
+            >−</button>
+
+            <span class="min-w-[24px] text-center">${item.quantity}</span>
+
+            <button 
+              onclick="increaseQty('${id}')"
+              class="btn btn-outlined px-2 py-0.5 rounded-md"
+            >+</button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span class="font-medium">$${lineTotal.toFixed(2)}</span>
+          <button 
+            onclick="removeFromCart('${id}')"
+            class="btn btn-outlined-danger px-2 py-0.5 rounded-md"
+          >
+            ×
+          </button>
+        </div>
+      `;
+      container.appendChild(div);
+    }
+
+    document.getElementById("cart-total").innerText = `$${total.toFixed(2)}`;
+  }
+
+  function clearCart() {
+    if (Object.keys(cart).length === 0) {
+      alert("{% trans 'Cart is already empty.' %}");
+      return;
+    }
+
+    if (!confirm("{% trans 'Are you sure you want to clear the cart?' %}"))
+      return;
+
+    cart = {};
+    document.querySelectorAll(".product-card").forEach((card) => {
+      const id = card.dataset.stockId;
+    });
+    renderCart();
+  }
+
+  function getCartPayload() {
+    return Object.keys(cart).map((id) => ({
+      product_stock_id: id,
+      quantity: cart[id].quantity,
+    }));
+  }
+
+  function checkoutCart() {
+    const checkoutBtn = document.getElementById("checkout-btn");
+    const cardAccountId = "{{ current_card_account.id|default:'' }}";
+
+    // Get value at checkout time
+    const reservedFor = document.getElementById("reserved_for").value;
+
+    if (!reservedFor) {
+      alert("{% trans 'A pick up date must be set' %}");
+      return;
+    }
+
+    if (!cardAccountId) {
+      alert(
+        "{% trans 'No card account selected. Cannot proceed with checkout.' %}",
+      );
+      return;
+    }
+
+    if (Object.keys(cart).length === 0) {
+      alert("{% trans 'Cart is empty' %}");
+      return;
+    }
+
+    const payload = {
+      card_account_id: cardAccountId,
+      reserved_for: reservedFor,
+      items: getCartPayload(),
+    };
+
+    console.log(payload);
+    // or:
+    // alert(JSON.stringify(payload, null, 2));
+
+    checkoutBtn.disabled = true;
+    checkoutBtn.innerText = "{% trans 'Processing…' %}";
+
+    fetch("{% url 'stores:reservation-checkout' %}", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-CSRFToken": "{{ csrf_token }}",
+      },
+      body: JSON.stringify(payload),
+    })
+      .then(async (res) => {
+        const data = await res.json().catch(() => null);
+
+        if (!res.ok) {
+          throw new Error(
+            data?.message || "{% trans 'Server error during checkout.' %}",
+          );
+        }
+
+        return data;
+      })
+      .then((data) => {
+        if (data.success) {
+          alert("{% trans 'Reservation completed!' %}");
+          location.reload();
+        } else {
+          alert(data.message || "{% trans 'Error processing reservation' %}");
+        }
+      })
+      .catch((err) => {
+        console.error("Checkout error:", err);
+
+        alert(
+          err.message ||
+            "{% trans 'Network or server error. Please try again.' %}",
+        );
+      })
+      .finally(() => {
+        checkoutBtn.disabled = false;
+        checkoutBtn.innerText = "{% trans 'Checkout' %}";
+      });
+  }
+  
+  // Filter functions remain unchanged
+  function filterSubcategories() {
+    const selectedCategory = document.getElementById("category-filter").value;
+    const subcategorySelect = document.getElementById("subcategory-filter");
+    subcategorySelect.querySelectorAll("option").forEach((option) => {
+      const categoryId = option.getAttribute("data-category-id");
+      option.style.display =
+        !selectedCategory || selectedCategory === categoryId ? "block" : "none";
+    });
+  }
+
+  function toggleClearButton() {
+    const search = document.getElementById("product-search").value;
+    const category = document.getElementById("category-filter").value;
+    const subcategory = document.getElementById("subcategory-filter").value;
+
+    const btn = document.getElementById("{{ container_id }}_clear_filter_btn");
+    if (btn) {
+      if (search || category || subcategory) btn.classList.remove("hidden");
+      else btn.classList.add("hidden");
+    }
+  }
+
+  function resetFilters() {
+    document.getElementById("product-search").value = "";
+    document.getElementById("category-filter").value = "";
+    document.getElementById("subcategory-filter").value = "";
+    filterProducts();
+    toggleClearButton();
+  }
+
+  function filterProducts() {
+    const search = document
+      .getElementById("product-search")
+      .value.toLowerCase();
+    const category = document.getElementById("category-filter").value;
+    const subcategory = document.getElementById("subcategory-filter").value;
+
+    document.querySelectorAll(".product-card").forEach((card) => {
+      const name = card.dataset.name.toLowerCase();
+      const code = card.dataset.code.toLowerCase();
+      const cat = card.dataset.category;
+      const subcat = card.dataset.subcategory;
+      const matches =
+        name.includes(search) ||
+        (code.includes(search) &&
+          (category === "" || category === cat) &&
+          (subcategory === "" || subcategory === subcat));
+      card.style.display = matches ? "flex" : "none";
+    });
+  }
+</script>
+
+{% endblock %}

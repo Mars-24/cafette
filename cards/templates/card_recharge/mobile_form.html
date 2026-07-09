@@ -1,0 +1,360 @@
+{% load static i18n permission_tags %}
+<div class="mx-auto w-full rounded-xl flex flex-col gap-2">
+  <!-- Payment Form -->
+  <form
+    id="paymentForm"
+    class="w-full flex flex-col gap-2 text-sm"
+    enctype="multipart/form-data"
+    name="generic_form"
+  >
+    {% csrf_token %}
+    <div
+      class="w-full mx-auto px-4 py-3 bg-light rounded-md mb-4 flex flex-col gap-2"
+    >
+      <div class="flex justify-between items-center">
+        <h3 class="text-lg text-heading font-bold">
+          {{ form_title|default:"" }}
+        </h3>
+        <button
+          onclick="close_modal()"
+          type="button"
+          class="modal_closer px-3 py-2 bg-gray-200 text-sm text-heading hover:text-red-700 rounded-md transition ease-in duration-200"
+        >
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <p>{{ form_subtitle|default:"" }}</p>
+    </div>
+
+    <input type="hidden" id="card_account_id" value="{{ card_account_id }}" />
+    <input
+      type="hidden"
+      id="user_first_name"
+      value="{{ request.user.first_name }}"
+    />
+    <input
+      type="hidden"
+      id="user_last_name"
+      value="{{ request.user.last_name }}"
+    />
+
+    <div class="space-y-1">
+      <label for="phone"
+        >{% trans "Phone Number" %} <span class="text-red-500">*</span></label
+      >
+      <input
+        class="form-field"
+        type="tel"
+        id="phone"
+        name="phone"
+        placeholder="{% trans 'Phone Number' %}"
+        required
+        pattern="[0-9]{8}"
+        title="{% trans 'Enter a valid 8-digit phone number' %}"
+      />
+    </div>
+
+    <div class="space-y-1">
+      <label for="amount"
+        >{% trans "Amount" %} <span class="text-red-500">*</span></label
+      >
+      <input
+        class="form-field"
+        type="number"
+        id="amount"
+        name="amount"
+        placeholder="{% trans 'Amount' %}"
+        min="10"
+        required
+      />
+    </div>
+
+    <div class="space-y-1">
+      <label for="network"
+        >{% trans "Network Provider" %}
+        <span class="text-red-500">*</span></label
+      >
+      <select
+        class="form-field text-label"
+        id="network"
+        name="network"
+        required
+      >
+        <option value="" disabled selected>
+          {% trans "Select Network Provider" %}
+        </option>
+        <option value="FLOOZ">{% trans "FLOOZ (Moov Money)" %}</option>
+        <option value="TMONEY">{% trans "TMONEY (Mixx by Yas)" %}</option>
+        <option value="CORIS MONEY">
+          {% trans "CORIS MONEY (OTP Required)" %}
+        </option>
+      </select>
+    </div>
+
+    <div class="mt-4 flex flex-row-reverse gap-2 items-end text-sm">
+      <button class="btn btn-primary flex items-center gap-2" type="submit">
+        <i class="fa-solid fa-credit-card"></i> {% trans "Pay Now" %}
+      </button>
+      <button
+        onclick="close_modal()"
+        type="button"
+        class="modal_closer btn btn-danger"
+      >
+        {% trans "Cancel" %}
+      </button>
+    </div>
+  </form>
+
+  <!-- Feedback Container -->
+  <div
+    id="paymentFeedbackContainer"
+    class="hidden w-full text-center p-6 rounded-md border border-gray-300 bg-light space-y-4"
+  >
+    <div id="feedbackIcon" class="text-3xl"></div>
+    <div id="feedbackText" class="text-lg font-bold"></div>
+    <div id="feedbackButtons" class="space-x-2 mt-4"></div>
+    <div id="otpContainer" class="mt-4 hidden"></div>
+  </div>
+</div>
+
+<script>
+    const createPaymentUrl = "{% url 'cards:cashpay-payment-create' %}";
+const csrfToken = document.querySelector("[name=csrfmiddlewaretoken]").value;
+
+const feedbackContainer = document.getElementById("paymentFeedbackContainer");
+const feedbackText = document.getElementById("feedbackText");
+const feedbackIcon = document.getElementById("feedbackIcon");
+const feedbackButtons = document.getElementById("feedbackButtons");
+const otpContainer = document.getElementById("otpContainer");
+const form = document.getElementById("paymentForm");
+
+/* ---------------- UI HELPERS ---------------- */
+
+function showFeedback(message, icon, color, buttons = [], extraHTML = "") {
+  feedbackText.textContent = message;
+  feedbackIcon.className = `${icon} ${color} mx-auto animate-pulse`;
+
+  feedbackButtons.innerHTML = "";
+  buttons.forEach(btn => feedbackButtons.appendChild(btn));
+
+  otpContainer.innerHTML = extraHTML;
+  otpContainer.classList.toggle("hidden", !extraHTML);
+
+  form.classList.add("hidden");
+  feedbackContainer.classList.remove("hidden");
+}
+
+function createButton(label, className, onClick) {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = className;
+  btn.textContent = label;
+  btn.onclick = onClick;
+  return btn;
+}
+
+function showError(message, buttons = []) {
+  const retryBtn = createButton("{% trans 'Retry' %}", "btn btn-outlined-danger", () => {
+    feedbackContainer.classList.add("hidden");
+    form.classList.remove("hidden");
+  });
+
+  showFeedback(
+    message,
+    "fa-solid fa-triangle-exclamation",
+    "text-red-600",
+    [retryBtn, ...buttons]
+  );
+}
+
+function showSuccess() {
+  showFeedback(
+    "{% trans 'Payment completed successfully!' %}",
+    "fa-solid fa-check-circle",
+    "text-green-600",
+    [
+      createButton("{% trans 'Close' %}", "btn btn-primary", () => {
+        close_modal();
+        location.reload();
+      })
+    ]
+  );
+}
+
+/* ---------------- CORIS OTP FLOW ---------------- */
+
+function showCorisOtpView(result) {
+  const html = `
+    <div class="flex flex-col gap-3 p-4 bg-light rounded-md shadow-sm text-left">
+      
+      <div class="text-center">
+        <div class="text-lg font-semibold">
+          {% trans "OTP Verification" %}
+        </div>
+        <p class="text-sm text-gray-500">
+          {% trans "Enter the code sent to your phone" %}
+        </p>
+      </div>
+
+      <input 
+        type="text" 
+        id="otpCode" 
+        maxlength="6" 
+        class="form-field text-center text-lg tracking-widest" 
+        placeholder="••••••"
+      />
+
+      <button id="submitOtpBtn" class="btn btn-primary w-full">
+        {% trans "Verify OTP" %}
+      </button>
+
+      <button id="cancelOtpBtn" class="text-sm text-red-500 hover:underline">
+        {% trans "Cancel Payment" %}
+      </button>
+    </div>
+  `;
+
+  showFeedback(
+    "{% trans 'Awaiting OTP...' %}",
+    "fa-solid fa-shield-halved",
+    "text-teal-600",
+    [],
+    html
+  );
+
+  document.getElementById("cancelOtpBtn").onclick = () => {
+    close_modal();
+    fetch(`/cards/card-recharge/cancel/${result.identifier}/`, { method: "POST" });
+  };
+
+  document.getElementById("submitOtpBtn").onclick = () => {
+    const otp = document.getElementById("otpCode").value.trim();
+    if (!otp) return alert("{% trans 'Please enter OTP' %}");
+
+    verifyCorisOtp(result, otp);
+  };
+}
+
+function verifyCorisOtp(result, otp) {
+  showFeedback(
+    "{% trans 'Verifying OTP...' %}",
+    "fa-solid fa-spinner fa-spin",
+    "text-blue-600"
+  );
+
+  fetch(`/cashpay/corismoney/validate-otp/`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-CSRFToken": csrfToken,
+    },
+    body: JSON.stringify({
+      otp: otp,
+      tx_reference: result.tx_reference, // ✅ IMPORTANT
+      network: "CORIS MONEY",
+    }),
+  })
+  .then(res => res.json())
+  .then(data => {
+    if (data.status === "success") {
+      showSuccess();
+    } 
+    else if (data.status === "pending") {
+      showFeedback(
+        "{% trans 'OTP verified. Waiting for confirmation...' %}",
+        "fa-solid fa-clock",
+        "text-yellow-600"
+      );
+      pollPaymentStatus(result.identifier);
+    } 
+    else {
+      showError(data.message || "{% trans 'Invalid OTP' %}");
+      showCorisOtpView(result);
+    }
+  })
+  .catch(() => showError("{% trans 'OTP verification failed' %}"));
+}
+
+/* ---------------- POLLING ---------------- */
+
+function pollPaymentStatus(identifier) {
+  const statusUrl = `/cards/mobile-payment/status/${identifier}/`;
+  const interval = 3000;
+  const timeout = 90000;
+  const start = Date.now();
+
+  function poll() {
+    if (Date.now() - start > timeout) {
+      showError("{% trans 'Payment timed out' %}");
+      return;
+    }
+
+    fetch(statusUrl)
+      .then(res => res.ok ? res.json() : null)
+      .then(data => {
+        if (!data) return setTimeout(poll, interval);
+
+        if (data.status === "completed") {
+          showSuccess();
+        } else if (["failed", "canceled"].includes(data.status)) {
+          showError(data.message || "{% trans 'Payment failed' %}");
+        } else {
+          setTimeout(poll, interval);
+        }
+      })
+      .catch(() => setTimeout(poll, interval));
+  }
+
+  setTimeout(poll, 2000);
+}
+
+/* ---------------- MAIN SUBMIT ---------------- */
+
+form.addEventListener("submit", function (e) {
+  e.preventDefault();
+
+  const phoneVal = document.getElementById("phone").value;
+  const intlPhone = phoneVal.startsWith("+228") ? phoneVal : "+228" + phoneVal;
+
+  const payload = {
+    card_account_id: document.getElementById("card_account_id").value,
+    phone: intlPhone,
+    amount: parseInt(document.getElementById("amount").value),
+    network: document.getElementById("network").value,
+  };
+
+  showFeedback(
+    "{% trans 'Processing payment...' %}",
+    "fa-solid fa-hourglass fa-spin",
+    "text-blue-600"
+  );
+
+  fetch(createPaymentUrl, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-CSRFToken": csrfToken,
+    },
+    body: JSON.stringify(payload),
+  })
+  .then(res => res.json())
+  .then(result => {
+    if (result.error) {
+      showError(result.error);
+      return;
+    }
+
+    if (payload.network === "CORIS MONEY") {
+      showCorisOtpView(result);
+    } else {
+      showFeedback(
+        "{% trans 'Payment request sent. Please confirm on your phone.' %}",
+        "fa-solid fa-mobile-screen-button",
+        "text-teal-600"
+      );
+      pollPaymentStatus(result.identifier);
+    }
+  })
+  .catch(() => showError("{% trans 'Network error. Please try again.' %}"));
+});
+</script>

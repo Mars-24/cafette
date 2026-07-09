@@ -1,0 +1,377 @@
+{% extends 'main.html' %} {% load static i18n permission_tags %}
+<!--  -->
+{% block content %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<div class="flex flex-col gap-4">
+  {% if request.user.is_superuser or request.user.is_staff %}
+  <header class="header-bar">
+    <div class="flex items-center gap-4 w-full max-w-7xl">
+      <span class="header-icon">
+        <i class="fa-solid fa-credit-card"></i>
+      </span>
+      <p class="text-sm w-full max-w-7xl text-body">{{ header_paragraph }}</p>
+    </div>
+  </header>
+  {% endif %}
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+    <!-- LEFT: Virtual Card -->
+    <div
+      class="lg:col-span-1 relative rounded-2xl shadow-2xl p-6 flex flex-col justify-between
+            bg-gradient-to-r from-indigo-600  to-sky-500 text-white overflow-hidden"
+    >
+      <!-- Card chip & logo -->
+      <div class="flex justify-between items-center mb-6">
+        <!-- Chip -->
+        <div
+          class="w-12 h-8 bg-amber-400 bg-opacity-80 rounded-md flex justify-center items-center text-black/50 shadow-inner"
+        >
+          <i class="fa-solid fa-microchip"></i>
+        </div>
+
+        <!-- Logo / org initials -->
+        <div class="text-2xl font-extrabold tracking-wide drop-shadow-lg">
+          {{ object.organization.card_prefix|upper }}
+        </div>
+      </div>
+
+      <!-- Card number -->
+      <div class="text-xl tracking-widest mb-6 font-mono">
+        {{ object.card_number|default:"•••• •••• •••• ••••" }}
+      </div>
+      
+      <!-- Holder info -->
+      <div>
+        <p class="text-xs uppercase opacity-80">Holder</p>
+        <p class="font-semibold text-lg">
+          {{ object.holder_first_name }} {{ object.holder_last_name }}
+        </p>
+      </div>
+      
+      <div>
+        <p class="text-xs uppercase opacity-80">Type</p>
+        <p class="font-semibold text-lg">{{ object.get_holder_type_display }}</p>
+      </div>
+
+      <!-- Balance & QR -->
+      <div class="flex justify-between items-center">
+        <div>
+          <p class="text-xs uppercase opacity-80">Balance</p>
+          <p class="font-bold text-2xl">
+            {{ object.balance }} {{ object.organization.currency|default:"FCFA" }}
+          </p>
+        </div>
+
+        {% if object.qr_hash %}
+        <div class="w-28 h-28 bg-white bg-opacity-20 rounded-xl shadow-lg p-2 flex items-center justify-center">
+          <img
+            src="{{ object.get_qr_base64 }}"
+            alt="QR"
+            class="rounded-lg w-full h-full object-contain"
+          />
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Subtle decorative circles -->
+      <div class="absolute -top-10 -right-10 w-32 h-32 rounded-full bg-white bg-opacity-10 pointer-events-none"></div>
+      <div class="absolute -bottom-10 -left-10 w-40 h-40 rounded-full bg-white bg-opacity-5 pointer-events-none"></div>
+    </div>
+
+    <!-- RIGHT: Stats / Actions -->
+    <div class="lg:col-span-2 flex flex-col gap-4">
+      <div class="grid grid-cols-2 xl:grid-cols-4 gap-4">
+        <!-- Card Number -->
+        <div class="bg-lighter border rounded-xl p-4 text-center">
+          <p class="text-xs text-label uppercase">{% trans "Card Number" %}</p>
+          <p class="text-md font-bold text-heading">
+            {{ object.card_number }}
+          </p>
+        </div>
+
+        <!-- Status -->
+        <div class="bg-lighter border rounded-xl p-4 text-center">
+          <p class="text-xs text-label uppercase">{% trans "Status" %}</p>
+          <p class="text-md font-bold text-heading">
+            {{ object.get_status_display }}
+          </p>
+        </div>
+
+        <!-- Holder Type -->
+        <div class="bg-lighter border rounded-xl p-4 text-center">
+          <p class="text-xs text-label uppercase">{% trans "Holder Type" %}</p>
+          <p class="text-md font-bold text-heading">
+            {{ object.get_holder_type_display }}
+          </p>
+        </div>
+
+        <!-- Balance -->
+        <div class="bg-lighter border rounded-xl p-4 text-center">
+          <p class="text-xs text-label uppercase">{% trans "Balance" %}</p>
+          <p class="text-md font-bold text-heading">
+            {{ object.balance }}
+            <!--  -->
+            {{ object.organization.currency|default:"FCFA" }}
+          </p>
+        </div>
+
+        <!-- Total Recharged -->
+        <div class="bg-lighter border rounded-xl p-4 text-center">
+          <p class="text-xs text-label uppercase">{% trans "Total Recharged" %}</p>
+          <p class="text-md font-bold text-heading">
+            {{ total_recharged }}
+            <!--  -->
+            {{ object.organization.currency|default:"FCFA" }}
+          </p>
+        </div>
+
+        <!-- Total Spent -->
+        <div class="bg-lighter border rounded-xl p-4 text-center">
+          <p class="text-xs text-label uppercase">{% trans "Total Spent" %}</p>
+          <p class="text-md font-bold text-heading">
+            {{ total_spent }}
+            <!--  -->
+            {{ object.organization.currency|default:"FCFA" }}
+          </p>
+        </div>
+
+        <!-- Organization -->
+        <div
+          class="col-span-2 bg-lightest border rounded-xl p-4 flex flex-col justify-center items-center gap-2"
+        >
+          <p class="text-xs text-label uppercase">Organization</p>
+          <span
+            class="w-fit bg-accent p-4 rounded-md border text-sm font-semibold text-heading"
+          >
+            {% if object.organization.organization_type == 'school' %}
+            <i class="fa-solid fa-school"></i>
+            {% else %}
+            <i class="fa-solid fa-building"></i>
+            {% endif %} {{ object.organization.name }}
+          </span>
+        </div>
+        <!-- <div class="col-span-2 bg-accent rounded-xl">
+          <canvas id="7dTransactionChart"></canvas>
+        </div> -->
+      </div>
+
+      <!-- Action buttons -->
+      <div class="grid grid-cols-2 gap-3 mt-">
+        <button
+          onclick="close_modal()"
+          hx-target="#modal_dialog"
+          hx-get="{% url 'cards:card-recharge-create' %}?card_account={{ object.id }}&payment_method=cash"
+          class="modal_opener btn btn-lime-accent w-full"
+        >
+          <i class="fa-solid fa-circle-dollar-to-slot mr-2"></i>
+          <!--  -->
+          {% trans "Cash Recharge" %}
+        </button>
+        <!-- <button
+          hx-target="#modal_dialog"
+          hx-get="{% url 'cards:cashpay-payment-create' %}?card_account_id={{ object.id }}"
+          class="modal_opener btn btn-primary w-full"
+        >
+          <i class="fa-solid fa-mobile mr-2"></i>
+          {% trans "Mobile Recharge" %}
+        </button> -->
+        <form method="post" action="{% url 'cards:card-qr-rotate' object.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outlined w-full">
+              
+          <i class="fa-solid fa-qrcode mr-2"></i>
+              Rotate QR</button>
+        </form>
+        <!--  -->
+        {% if perms.cards.change_cardaccount %}
+        <form
+          action="{% url 'base:toggle-activity' object.model_name object.id %}"
+          method="post"
+        >
+          {% csrf_token %}
+
+          {% if object.is_active %}
+          <button type="submit" class="btn btn-outlined-danger w-full">
+            <i class="fa-solid fa-toggle-off mr-2"></i>
+            {% trans "Deactivate" %}
+          </button>
+          {% else %}
+          <button type="submit" class="btn btn-secondary w-full">
+            <i class="fa-solid fa-toggle-on mr-2"></i>
+            {% trans "Activate" %}
+          </button>
+          {% endif %}
+        </form>
+        {% endif %} 
+        
+        <a
+          href="{% url 'cards:card-file-regenerate' object.id %}"
+          class="btn btn-primary flex-grow"
+        >
+          <i class="fa-solid fa-sync mr-2"></i> {% trans "Regenerate Card" %}
+        </a>
+        <form method="post" action="{% url 'cards:card-account-normalize' object.id %}">
+          {% csrf_token %}
+          <input type="hidden" name="card_number" value="{{ object.card_number }}">
+          
+          <button type="submit" class="btn btn-danger flex-grow">
+            <i class="fa-solid fa-sync mr-2"></i>
+            {% trans "Normalize Card" %}
+          </button>
+        </form>
+        {% if perms.cards.delete_cardaccount %}
+        <!-- <a
+          href="{% url 'base:delete-object' model_name object.id %}"
+          class="btn btn-danger flex-grow"
+        >
+          <i class="fa-solid fa-trash mr-2"></i> {% trans "Delete Card" %}
+        </a> -->
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- {# Optional: Cardholder activity / stats overview #} -->
+  {% if data_group %}
+  <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mt-4">
+    {% for title, count, icon, color in data_group %}
+    <div
+      class="p-5 bg-lightest rounded-xl border-l-4 border-{{ color }}-500 flex justify-between items-center shadow-md"
+    >
+      <div>
+        <p class="font-semibold">{% trans title %}</p>
+        <div
+          class="mt-1.5 bg-{{ color }}-100 px-3 py-1.5 rounded-md inline-flex text-sm gap-2"
+        >
+          <span class="font-semibold">{{ count }}</span>
+        </div>
+      </div>
+      <span class="bg-{{ color }}-100 p-3 px-4 rounded-xl">
+        <i class="fa-solid {{ icon }} text-{{ color }}-500 text-2xl"></i>
+      </span>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!--------------------------------------- tab buttons --------------------------------------->
+  <div
+    class="tab_bar rounded-lg 2xl:w-full bg-lightest border border-b-0 shadow-lg grid grid-cols-2 lg:flex justify-evenly items-center text-sm divide-x overflow-hidden"
+  >
+    {% for tab in tabs %}
+    <button
+      class="tab_button h-16 w-full px-3 py-2 text-label hover:text-secondary flex justify-center items-center gap-2 transition-ease-in duration-200 border-b"
+      onclick="openTab(event, '{{ tab.id }}')"
+      {%
+      if
+      forloop.first
+      %}
+      id="defaultTab"
+      {%
+      endif
+      %}
+    >
+      <i class="{{ tab.icon }}"></i>
+      <span class="min-w-0 whitespace-normal break-words text-center"
+        >{% trans tab.title %}</span
+      >
+    </button>
+    {% endfor %}
+    <button
+      class="tab_button h-16 w-full px-3 py-2 text-label hover:text-secondary flex justify-center items-center gap-2 transition-ease-in duration-200 border-b col-span-2"
+      onclick="openTab(event, 'analytics_tab')"
+    >
+      <i class="fa-solid fa-chart-pie"></i>
+      <span>{% trans "Card Analytics" %}</span>
+    </button>
+    <button
+      class="tab_button h-16 w-full px-3 py-2 text-label hover:text-secondary flex justify-center items-center gap-2 transition-ease-in duration-200 border-b col-span-2"
+      onclick="openTab(event, 'card_file_tab')"
+    >
+      <i class="fa-solid fa-id-badge"></i>
+      <span>{% trans "Card File" %}</span>
+    </button>
+  </div>
+
+  {% for tab in tabs %}
+  <section
+    id="{{ tab.id }}"
+    class="tabcontent w-full {% if not forloop.first %} hidden {% endif %}"
+  >
+    <div class="w-full mb-4 flex flex-row-reverse">
+      <!-- View all realated objects -->
+      <a
+        class="btn btn-accent py-2.5 min-w-24"
+        href="{% url tab.model_list_url %}{{ tab.url_query_string|default:'' }}"
+      >
+        {% trans "View all" %}
+      </a>
+    </div>
+
+    <div
+      id="{{ tab.model_container }}"
+      class="{{ tab.model_container }}"
+      hx-get="{% url tab.model_list_url %}{{ tab.url_query_string }}"
+      hx-trigger="load, server_response from:body"
+      hx-target="this"
+    >
+      <p
+        class="h-[400px] w-full flex justify-center items-center text-secondary p-4"
+      >
+        <i class="m-auto fa-solid fa-circle-notch text-3xl animate-spin"></i>
+      </p>
+    </div>
+  </section>
+  {% endfor %}
+  <section id="analytics_tab" class="tabcontent w-full space-y-2 hidden">
+    <div
+      id="card-account-analytics"
+      class="card-account-analytics"
+      hx-get="{% url 'cards:card-account-analytics' object.id %}"
+      hx-trigger="load, server_response from:body"
+      hx-target="this"
+    >
+      <p
+        class="h-[400px] w-full flex justify-center items-center text-secondary p-4"
+      >
+        <i class="m-auto fa-solid fa-circle-notch text-3xl animate-spin"></i>
+      </p>
+    </div>
+  </section>
+
+  <section id="card_file_tab" class="tabcontent w-full space-y-4 hidden">
+    {% if card_account.card_file %}
+    <div
+      class="bg-lightest border rounded-lg shadow-md flex flex-col items-center text-center divide-y"
+    >
+      <div class="p-2.5 w-full flex justify-between items-center gap-4">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-file-lines text-primary"></i>
+          <h2>{% trans "Card File" %}</h2>
+        </div>
+        <a
+          href="{{ card_account.card_file.url }}"
+          download
+          class="btn btn-accent"
+        >
+          Download Card PDF
+        </a>
+      </div>
+      <!-- PDF Preview -->
+      <div class="bg-lighter w-full h-[400px] overflow-hidden rounded-b-lg">
+        <iframe
+          src="{{ card_account.card_file.url }}"
+          class="w-full h-full"
+          frameborder="0"
+        >
+        </iframe>
+      </div>
+    </div>
+
+    {% else %}
+    <p class="text-gray-500 italic">No card file uploaded yet.</p>
+    {% endif %}
+  </section>
+</div>
+
+{% endblock %}

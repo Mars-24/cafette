@@ -1,0 +1,159 @@
+{% extends 'main.html' %} {% load static i18n permission_tags %}
+<!--  -->
+{% block content %}
+<div class="flex flex-col gap-4">
+
+ <!-- {# Header bar (staff/admin) #} -->
+  {% if request.user.is_staff or request.user.is_superuser %}
+  <header class="header-bar">
+    <div class="flex items-center gap-4 w-full max-w-7xl">
+      <span class="header-icon">
+        <i class="fa-solid fa-store"></i>
+      </span>
+      <p class="text-sm w-full max-w-7xl text-body">
+        {% trans "Use this page to view store details, operational activity, and inventory-related actions." %}
+      </p>
+    </div>
+  </header>
+  {% endif %}
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+
+   <!-- {# LEFT: Store Identity #} -->
+    <div class="lg:col-span-1 bg-lightest border rounded-xl p-4 md:p-6 shadow-lg relative">
+
+      {% if request.user.is_staff or request.user.is_superuser %}
+      <div class="absolute top-4 right-4">
+        {% include 'badges/_activity_badge.html' with value=store.is_active %}
+      </div>
+      {% endif %}
+
+      <div class="flex flex-col items-center text-center gap-3">
+
+       <!-- {# Store Icon #} -->
+        <div class="w-28 h-28 rounded-full flex items-center justify-center bg-light text-4xl text-label shadow-sm border">
+          <i class="fa-solid fa-store"></i>
+        </div>
+
+        <div>
+          <h1 class="text-lg font-bold text-heading">
+            {{ store.name|default:_("Unnamed Store") }}
+          </h1>
+
+          <p class="text-sm italic text-label mt-1">
+            {{ store.organization.name }}
+          </p>
+        </div>
+      </div>
+
+      <hr class="my-5">
+
+     <!-- {# Store Meta #} -->
+      <ul class="space-y-2 text-sm text-body">
+        <li class="flex gap-2">
+          <i class="fa-solid fa-location-dot text-label mt-1"></i>
+          <span>{{ store.address|default:_("No address provided") }}</span>
+        </li>
+        <li class="flex gap-2">
+          <i class="fa-solid fa-clock text-label mt-1"></i>
+          <span>
+            {% if store.opening_time and store.closing_time %}
+              {{ store.opening_time }} – {{ store.closing_time }}
+            {% else %}
+              {% trans "Opening hours not set" %}
+            {% endif %}
+          </span>
+        </li>
+      </ul>
+
+    </div>
+
+   <!-- {# RIGHT: Stats, Ops, Actions #} -->
+    <div class="lg:col-span-2 flex flex-col gap-4">
+
+     <!-- {# Quick Stats #} -->
+      <div class="grid md:grid-cols-2 gap-4">
+
+        <div class="bg-lighter border rounded-xl p-4 text-center">
+          <p class="text-xs text-label uppercase">{% trans "Sales" %}</p>
+          <p class="text-md font-bold text-heading">{{ sales_count|default:0 }}</p>
+        </div>
+
+        <div class="bg-lighter border rounded-xl p-4 text-center">
+          <p class="text-xs text-label uppercase">{% trans "Purchases" %}</p>
+          <p class="text-md font-bold text-heading">{{ purchases_count|default:0 }}</p>
+        </div>
+
+        <div class="bg-lighter border rounded-xl p-4 text-center">
+          <p class="text-xs text-label uppercase">{% trans "Inventory Audits" %}</p>
+          <p class="text-md font-bold text-heading">{{ audits_count|default:0 }}</p>
+        </div>
+
+        <div class="bg-lighter border rounded-xl p-4 text-center">
+          <p class="text-xs text-label uppercase">{% trans "Status" %}</p>
+          <p class="text-md font-bold text-heading">
+            {% if store.is_active %}{% trans "Active" %}{% else %}{% trans "Inactive" %}{% endif %}
+          </p>
+        </div>
+
+      </div>
+
+      <!-- Store Description / Notes -->
+      <div class="bg-lighter border rounded-xl p-4 md:p-6">
+        <h3 class="font-semibold text-heading text-lg mb-2">
+          {% trans "About this Store" %}
+        </h3>
+
+        {% if store.description %}
+          <p class="text-body leading-relaxed">
+            {{ store.description }}
+          </p>
+        {% else %}
+          <p class="text-sm text-label italic">
+            {% trans "This store handles sales, purchases, and inventory audits for its organization." %}
+          </p>
+        {% endif %}
+
+       <!-- {# Actions #} -->
+        <div class="mt-4 flex flex-wrap gap-3">
+          {% if perms.stores.change_store %}
+          <a href="{% url 'stores:store-dashboard' %}" class="btn btn-primary">
+            <i class="fa-solid fa-table-list mr-2"></i> {% trans "Store Dashboard" %}
+          </a>
+          {% endif %}
+
+          {% if perms.inventory.add_inventoryaudit %}
+          <a href="{% url 'stores:inventory-audit-create' %}" class="btn btn-accent">
+            <i class="fa-solid fa-clipboard-check mr-2"></i> {% trans "Start Inventory Audit" %}
+          </a>
+          {% endif %}
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+ <!-- {# Activity Overview (same data_group pattern) #} -->
+  {% if data_group %}
+  <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+    {% for title, count, icon, color in data_group %}
+    <div
+      class="p-5 bg-lightest rounded-xl border-l-4 border-{{ color }}-500 hover:border-{{ color }}-600 flex justify-between items-center shadow-md hover:shadow-lg transition-all duration-300 group"
+    >
+      <div>
+        <p class="font-semibold">{% trans title %}</p>
+        <div class="mt-1.5 bg-{{ color }}-100 px-3 py-1.5 rounded-md inline-flex text-sm gap-2">
+          <span class="font-semibold">{{ count }}</span>
+        </div>
+      </div>
+
+      <span class="bg-{{ color }}-100 p-3 px-4 rounded-xl">
+        <i class="fa-solid {{ icon }} text-{{ color }}-500 group-hover:text-{{ color }}-600 text-2xl"></i>
+      </span>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

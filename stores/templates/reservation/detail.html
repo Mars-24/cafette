@@ -1,0 +1,144 @@
+{% extends 'main.html' %} {% load static i18n permission_tags %}
+<!--  -->
+{% block content %}
+<div class="w-full flex flex-col gap-4">
+  <!-- =============================== -->
+  <!-- Reservation Header -->
+  <!-- =============================== -->
+  <div
+    class="flex justify-between items-center gap-4 bg-accent p-4 rounded-xl shadow-md"
+  >
+    <div class="flex justify-between items-center gap-4">
+      <i class="{{ reservation.model_icon }} text-3xl text-primary"></i>
+      <div class="flex flex-col">
+        <h2 class="text-xl font-semibold text-heading">
+          {% trans "Reservation Receipt" %}
+        </h2>
+        <span class="text-sm text-label">
+          {% trans "Date" %} : {{ reservation.created_at|date:"d M, Y H:i" }}
+        </span>
+      </div>
+    </div>
+
+    {% if reservation.status == "pending" %}
+    <form
+      method="post"
+      action="{% url 'base:toggle-status' reservation.model_name reservation.id %}"
+    >
+      {% csrf_token %}
+
+      <input type="hidden" name="status" value="completed" />
+
+      <button type="submit" class="btn btn-lime-accent rounded-full h-fit">
+        <i class="fa-solid fa-check-double"></i>
+        {% trans "Validate Reservation" %}
+      </button>
+    </form>
+    {% endif %}
+  </div>
+
+  <!-- =============================== -->
+  <!-- Reservation Details Box -->
+  <!-- =============================== -->
+  <div
+    class="h-full bg-lightest p-4 rounded-xl shadow-md flex flex-col gap-3 text-sm"
+  >
+    <ul class="flex flex-col gap-2">
+      <li>
+        <b>{% trans "Card Number" %} :</b>
+        <a
+          href="{% url 'cards:card-account-detail' reservation.card_account.id %}"
+          class="btn btn-accent py-2 rounded-full"
+          ><i class="fa-solid fa-credit-card"></i>
+          {{ reservation.card_account.card_number }}
+        </a>
+      </li>
+      <li>
+        <b>{% trans "Cardholder" %} :</b>
+        {{ reservation.card_account.full_name }}
+      </li>
+      <li>
+        <b>{% trans "Vendor" %} :</b>
+        {{ reservation.vendor.full_name }}
+      </li>
+
+      {% if reservation.store %}
+      <li>
+        <b>{% trans "Store" %} :</b>
+        {{ reservation.store.name }}
+      </li>
+      {% endif %}
+
+      <li>
+        <b>{% trans "Total Items" %} :</b>
+        {{ reservation.total_items }}
+      </li>
+
+      <li>
+        <b>{% trans "Total Amount" %} :</b>
+        {{ reservation.total_amount }} FCFA
+      </li>
+
+      {% if reservation.notes %}
+      <li>
+        <b>{% trans "Notes" %} :</b>
+        {{ reservation.notes }}
+      </li>
+      {% endif %}
+      <li>
+        <b>{% trans "Status" %} :</b>
+        {% include "badges/_status_badge.html" with value=reservation.status %}
+      </li>
+      <li>
+        <b>{% trans "Sale" %} :</b>
+        <a
+          href="{% url 'stores:sale-detail' reservation.sale.id %}"
+          class="btn btn-accent py-2 rounded-full"
+          ><i class="fa-solid fa-shopping-cart"></i>
+          {{ reservation.sale.id|truncatechars:10 }}
+        </a>
+      </li>
+    </ul>
+  </div>
+
+  <!-- =============================== -->
+  <!-- Reservation Items -->
+  <!-- =============================== -->
+  <div class="h-full w-full flex flex-col gap-4">
+    <div class="bg-lightest border rounded-xl shadow-md p-4">
+      <h3 class="text-lg font-semibold text-heading mb-4">
+        {% trans "Sold Items" %}
+      </h3>
+
+      {% if reservation.items.exists %}
+      <table class="w-full text-sm text-left text-label border-collapse">
+        <thead class="bg-light rounded-t-xl">
+          <tr>
+            <th class="p-3 border-b">{% trans "Product" %}</th>
+            <th class="p-3 border-b">{% trans "Quantity" %}</th>
+            <th class="p-3 border-b">{% trans "Unit Price" %}</th>
+            <th class="p-3 border-b">{% trans "Total Price" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in reservation.items.all %}
+          <tr class="hover:bg-lightest">
+            <td class="p-3 border-b">{{ item.product_stock.product.name }}</td>
+            <td class="p-3 border-b">{{ item.quantity }}</td>
+            <td class="p-3 border-b">{{ item.unit_price }} FCFA</td>
+            <td class="p-3 border-b font-medium text-heading">
+              {{ item.total_price }} FCFA
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="text-center text-label py-4">
+        {% trans "No items in this reservation." %}
+      </p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,1077 @@
+@media (min-width: 1024px) {
+  .aside-init-open #sidebar {
+    width: 320px !important;
+  }
+  .aside-init-open #titlebar {
+    width: calc(100vw - 258px) !important;
+  }
+}
+
+/* ---------------------------------------------------------
+   Root Variables — CAFETTE (Coffee + Orange + Green)
+   --------------------------------------------------------- */
+:root {
+  /* --------------------------
+     Brand Colors
+     -------------------------- */
+  /* Primary — Coffee Brown (Brand Core) */
+  --color-primary: #68462c;
+
+  /* Secondary — Warm Orange */
+  --color-secondary: #c5be3b;
+  --color-secondary: #c57a3b;
+  /* --color-secondary: #d48a1f; */
+
+  /* --------------------------
+  Accent Colors
+  -------------------------- */
+  /* Primary — Soft Accent (used sparingly, NOT main bg) */
+  --color-accent: color-mix(in srgb, var(--color-primary) 12%, transparent);
+  /* --color-accent: #caba9b; */
+
+  /* Green — Success / Freshness */
+  --color-lime-accent: #94df0a;
+  --color-lime-accent-hover: #66b303;
+
+  /* --------------------------
+     Feedback & Status
+     -------------------------- */
+
+  --color-success: var(--color-lime-accent);
+  --color-success-hover: var(--color-lime-accent-hover);
+
+  --color-info: #92400e;
+  --color-info-hover: #78350f;
+
+  --color-danger: #dc2626;
+  --color-danger-hover: #b91c1c;
+
+  /* --------------------------
+     Neutral Palette (Tailwind Zinc)
+     -------------------------- */
+
+  --color-gray-50: #fafafa; /* zinc-50 */
+  --color-gray-100: #f4f4f5; /* zinc-100 */
+  --color-gray-200: #e4e4e7; /* zinc-200 */
+  --color-gray-300: #d4d4d8; /* zinc-300 */
+  --color-gray-400: #a1a1aa; /* zinc-400 */
+  --color-gray-500: #71717a; /* zinc-500 */
+  --color-gray-600: #52525b; /* zinc-600 */
+  --color-gray-700: #3f3f46; /* zinc-700 */
+  --color-gray-800: #27272a; /* zinc-800 */
+  --color-gray-900: #18181b; /* zinc-900 */
+
+  /* --------------------------
+     Background & Text
+     -------------------------- */
+
+  /* Only true white lives here */
+  --color-bg-lightest: #ffffff;
+
+  /* App backgrounds */
+  --color-bg-lighter: var(--color-gray-50);
+  --color-bg-light: var(--color-gray-100);
+  --color-bg-hover: var(--color-gray-200);
+
+  /* Cards / panels (recommended usage) */
+  --color-bg-card: var(--color-gray-50);
+  --color-bg-card-hover: var(--color-gray-100);
+
+  /* Text */
+  --color-text-dark: var(--color-gray-900);
+  --color-text-body: var(--color-gray-700);
+  --color-text-muted: var(--color-gray-500);
+  --color-text-light: #ffffff;
+
+  /* --------------------------
+     Scrollbar
+     -------------------------- */
+  --scroll-thumb: rgba(113, 113, 122, 0.5); /* zinc-500 */
+
+  /* --------------------------
+        Scrollbar
+    -------------------------- */
+  --color-border: var(--color-gray-300);
+
+  /* --------------------------
+     Forms
+     -------------------------- */
+  --form-bg: #ffffff;
+  --form-border: var(--color-border);
+  --form-border-hover: var(--color-gray-400);
+  --form-border-focus: var(--color-primary);
+  --form-ring: rgba(90, 45, 12, 0.25);
+
+  /* --------------------------
+     Header
+     -------------------------- */
+  --header-bar-radius: 0.75rem;
+  --header-bar-padding: 1rem;
+  --header-bar-gap: 1rem;
+  --header-bar-bg: var(--color-accent);
+
+  --header-bar-shadow-light: 0 4px 6px rgba(24, 24, 27, 0.08);
+  --header-bar-shadow-dark: 0 6px 12px rgba(0, 0, 0, 0.6);
+
+  --header-bar-gradient-light: linear-gradient(
+    to right,
+    var(--color-gray-50),
+    var(--color-gray-100)
+  );
+
+  --header-bar-gradient-dark: linear-gradient(
+    to right,
+    var(--color-gray-900),
+    var(--color-gray-800)
+  );
+
+  --header-bar-text-light: var(--color-gray-700);
+  --header-bar-text-dark: var(--color-gray-100);
+
+  --header-icon-bg-light: rgba(255, 255, 255, 0.75);
+  --header-icon-bg-dark: rgba(24, 24, 27, 0.75);
+
+  --header-icon-color-light: var(--color-primary);
+  --header-icon-color-dark: var(--color-primary);
+
+  /* --------------------------
+     Typography
+     -------------------------- */
+
+  --text-heading: var(--color-gray-900);
+  --text-body: var(--color-gray-700);
+  --text-label: var(--color-gray-500);
+
+  --btn-radius: 8px;
+  --btn-padding: 12px;
+}
+
+body.dark-mode {
+  /* --------------------------
+     Backgrounds (Tailwind stone/zinc)
+     -------------------------- */
+  --color-bg-lightest: #09090b; /* zinc-950 */
+  --color-bg-lighter: #18181b; /* zinc-900 */
+  --color-bg-light: #27272a; /* zinc-800 */
+  --color-bg-hover: #3f3f46; /* zinc-700 */
+
+  /* --------------------------
+     Neutrals (Inverted)
+     -------------------------- */
+  --color-gray-800: #fafafa; /* zinc-50 */
+  --color-gray-700: #f4f4f5; /* zinc-100 */
+  --color-gray-600: #e4e4e7; /* zinc-200 */
+  --color-gray-500: #a1a1aa; /* zinc-400 */
+  --color-gray-400: #71717a; /* zinc-500 */
+
+  /* --------------------------
+     Text
+     -------------------------- */
+  --color-text-dark: #fafafa;
+  --color-text-body: #a1a1aa;
+  --color-text-muted: #8f8f96;
+  --color-text-light: #09090b;
+
+  /* --------------------------
+     Brand Colors (Tailwind Amber)
+     -------------------------- */
+  --color-primary: #633f25; /* amber-500 */
+  --color-secondary: #c5be3b; /* amber-400 */
+  --color-secondary: #c57a3b;
+  /* --color-secondary: #d48a1f; */
+
+  --color-lime-accent: #84cc16; /* lime-500 */
+  --color-lime-accent-hover: #65a30d;
+
+  --color-border: #3f3f46;
+
+  /* --------------------------
+     Forms
+     -------------------------- */
+  --form-bg: #18181b;
+  --form-border: var(--color-border);
+  --form-border-hover: #52525b;
+  --form-border-focus: var(--color-primary);
+  --form-ring: rgba(245, 158, 11, 0.35);
+
+  /* --------------------------
+     Typography
+     -------------------------- */
+  --text-heading: #fafafa;
+  --text-body: #e4e4e7;
+  --text-label: #a1a1aa;
+}
+
+/* bg colors */
+.bg-light {
+  background-color: var(--color-bg-light);
+}
+
+.bg-lighter {
+  background-color: var(--color-bg-lighter);
+}
+.bg-lightest {
+  background-color: var(--color-bg-lightest);
+}
+.bg-primary {
+  background-color: var(--color-primary);
+}
+.bg-secondary {
+  background-color: var(--color-secondary);
+}
+.bg-accent {
+  background-color: var(--color-accent);
+}
+.bg-lime-accent {
+  background-color: var(--color-lime-accent);
+}
+
+/* bg hover */
+.hover-bg-light:hover {
+  background-color: var(--color-bg-light);
+}
+
+.hover-bg-lighter:hover {
+  background-color: var(--color-bg-lighter);
+}
+
+.hover-bg-lightest:hover {
+  background-color: var(--color-bg-lightest);
+}
+
+.hover-bg-primary:hover {
+  background-color: var(--color-primary);
+}
+
+.hover-bg-secondary:hover {
+  background-color: var(--color-secondary);
+}
+
+.hover-bg-accent:hover {
+  background-color: var(--color-accent);
+}
+
+.hover-bg-lime-accent:hover {
+  background-color: var(--color-lime-accent);
+}
+
+/* bg group-hover */
+.group:hover .group-hover-bg-light {
+  background-color: var(--color-bg-light);
+}
+
+.group:hover .group-hover-bg-lighter {
+  background-color: var(--color-bg-lighter);
+}
+
+.group:hover .group-hover-bg-lightest {
+  background-color: var(--color-bg-lightest);
+}
+
+.group:hover .group-hover-bg-primary {
+  background-color: var(--color-primary);
+}
+
+.group:hover .group-hover-bg-secondary {
+  background-color: var(--color-secondary);
+}
+
+.group:hover .group-hover-bg-accent {
+  background-color: var(--color-accent);
+}
+
+.group:hover .group-hover-bg-lime-accent {
+  background-color: var(--color-lime-accent);
+}
+
+/* bg hover transistions */
+.bg-light,
+.bg-lighter,
+.bg-lightest,
+.bg-primary,
+.bg-secondary,
+.bg-accent,
+.bg-lime-accent,
+.hover-bg-light,
+.hover-bg-lighter,
+.hover-bg-lightest,
+.hover-bg-primary,
+.hover-bg-secondary,
+.hover-bg-accent,
+.hover-bg-lime-accent,
+.group-hover-bg-light,
+.group-hover-bg-lighter,
+.group-hover-bg-lightest,
+.group-hover-bg-primary,
+.group-hover-bg-secondary,
+.group-hover-bg-accent,
+.group-hover-bg-lime-accent {
+  transition: background-color 0.25s ease;
+}
+
+/* border colors */
+hr {
+  height: 2px;
+  background-color: var(--color-border);
+  border-top: 1px solid var(--color-border);
+}
+
+.border {
+  border: 1px solid var(--color-border);
+}
+
+.border-t {
+  border-top: 1px solid var(--color-border);
+}
+
+.border-r {
+  border-right: 1px solid var(--color-border);
+}
+
+.border-b {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.border-l {
+  border-left: 1px solid var(--color-border);
+}
+
+.border-y {
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.border-x {
+  border-left: 1px solid var(--color-border);
+  border-right: 1px solid var(--color-border);
+}
+
+.border-light {
+  border: 1px solid var(--color-bg-light);
+}
+
+.border-lighter {
+  border: 1px solid var(--color-bg-lighter);
+}
+
+.border-lightest {
+  border: 1px solid var(--color-bg-lightest);
+}
+
+.border-primary {
+  border: 1px solid var(--color-primary);
+}
+
+.border-secondary {
+  border: 1px solid var(--color-secondary);
+}
+
+.border-accent {
+  border: 1px solid var(--color-accent);
+}
+
+.border-lime-accent {
+  border: 1px solid var(--color-lime-accent);
+}
+
+/* Raw CSS gradient from primary to secondary */
+.prime-to-sec-gradient {
+  background: linear-gradient(
+    to top right,
+    var(--color-primary),
+    var(--color-secondary)
+  );
+  color: white; /* optional: text color */
+}
+
+/* ---------------------------------------------------------
+   Typography
+   --------------------------------------------------------- */
+.text-black {
+  color: var(--color-gray-800);
+}
+.text-white {
+  color: var(--color-text-light);
+}
+.text-label {
+  color: var(--color-gray-600);
+}
+.text-gray-500 {
+  color: var(--color-gray-500);
+}
+.text-primary {
+  color: var(--color-primary);
+}
+.text-secondary {
+  color: var(--color-secondary);
+}
+.text-accent {
+  color: var(--color-accent);
+}
+.text-lime-accent {
+  color: var(--color-lime-accent);
+}
+
+.text-heading {
+  color: var(--text-heading);
+}
+.text-body {
+  color: var(--text-body);
+}
+.text-label {
+  color: var(--text-label);
+}
+/* text hover */
+.hover-text-primary:hover {
+  color: var(--color-primary);
+}
+
+.hover-text-secondary:hover {
+  color: var(--color-secondary);
+}
+
+.hover-text-accent:hover {
+  color: var(--color-accent);
+}
+
+.hover-text-lime-accent:hover {
+  color: var(--color-lime-accent);
+}
+/* text group-hover */
+.group:hover .group-hover-text-primary {
+  color: var(--color-primary);
+}
+
+.group:hover .group-hover-text-primary {
+  color: var(--color-secondary);
+}
+
+.group:hover .group-hover-text-accent {
+  color: var(--color-accent);
+}
+
+.group:hover .group-hover-text-lime-accent {
+  color: var(--color-lime-accent);
+}
+/* text hover transitions */
+.text-primary,
+.text-secondary,
+.text-accent,
+.text-lime-accent,
+.hover-text-primary,
+.hover-text-secondary,
+.hover-text-accent,
+.hover-text-lime-accent,
+.group-hover-text-primary,
+.group-hover-text-primary,
+.group-hover-text-accent,
+.group-hover-text-lime-accent {
+  transition: color 0.2s ease;
+}
+
+/* ---------------------------------------------------------
+   Global & Reset
+   --------------------------------------------------------- */
+* {
+  box-sizing: border-box;
+}
+ul {
+  list-style: none;
+}
+li {
+  text-decoration: none;
+}
+
+.smoothen {
+  transition: all 200ms cubic-bezier(0.4, 0, 0.3, 1);
+}
+
+/* ---------------------------------------------------------
+   Scrollbar (Vertical + Horizontal)
+   --------------------------------------------------------- */
+/* Vertical scrollbar */
+::-webkit-scrollbar {
+  width: 0.5em;
+  height: 0.5em; /* horizontal scrollbar */
+}
+
+/* Scrollbar track (optional but recommended) */
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Scrollbar thumb (both directions) */
+::-webkit-scrollbar-thumb {
+  background-color: var(--scroll-thumb);
+  border-radius: 3px;
+}
+
+/* Hover state (optional modern touch) */
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scroll-thumb-hover, var(--scroll-thumb));
+}
+
+/* ---------------------------------------------------------
+   Tables
+   --------------------------------------------------------- */
+table {
+  width: 100%;
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  border-radius: 10px !important;
+  background-color: var(--color-bg-light);
+  border: 1px solid var(--color-gray-300);
+}
+
+table th {
+  background-color: var(--color-bg-lightest);
+  color: var(--color-text-dark);
+}
+table thead tr:last-child th:first-child {
+  border-top-left-radius: 10px;
+}
+table thead tr:last-child th:last-child {
+  border-top-right-radius: 10px;
+}
+table tbody tr:nth-of-type(even) {
+  background: var(--color-bg-lightest);
+}
+table tbody tr:nth-of-type(odd) {
+  background: var(--color-bg-lighter);
+}
+table tbody tr:hover {
+  background: var(--color-bg-hover);
+  color: var(--color-text-dark);
+}
+table tbody tr:last-child td:first-child {
+  border-bottom-left-radius: 10px;
+}
+table tbody tr:last-child td:last-child {
+  border-bottom-right-radius: 10px;
+}
+table tr {
+  border-top: 1px solid var(--color-gray-500);
+}
+
+/* Dark Mode Tables */
+body.dark-mode table {
+  background-color: var(--color-bg-light);
+  border-color: var(--color-bg-hover);
+}
+body.dark-mode table th {
+  background-color: #1f2937;
+  color: var(--color-text-dark);
+}
+body.dark-mode table tbody tr:nth-of-type(even) {
+  background: #1f2937;
+}
+body.dark-mode table tbody tr:hover {
+  background: var(--color-bg-hover);
+  color: white;
+}
+body.dark-mode table tr {
+  border-top: 1px solid var(--color-bg-hover);
+}
+
+/* ---------------------------------------------------------
+   Card-style for small screens
+   --------------------------------------------------------- */
+@media (max-width: 1024px) {
+  /* Remove outer table borders */
+  table.responsive-card-view {
+    border: none !important; /* remove table border */
+    border-collapse: separate !important; /* keep rows separate */
+    width: 100%;
+  }
+
+  table.responsive-card-view tbody {
+    border: none !important;
+  }
+
+  table.responsive-card-view thead {
+    display: none;
+  }
+
+  table.responsive-card-view tbody,
+  table.responsive-card-view tr,
+  table.responsive-card-view td {
+    display: block !important;
+    width: 100% !important;
+  }
+
+  /* Each row becomes a card */
+  table.responsive-card-view tr {
+    margin-bottom: 1rem;
+    border: 1px solid var(--color-gray-300);
+    border-radius: 0.5rem;
+    padding: 0.5rem 1rem;
+    background-color: var(--color-bg-light);
+  }
+
+  /* Flex layout for label + content */
+  table.responsive-card-view td {
+    display: flex !important; /* make td a flex container */
+    justify-content: space-between; /* push content to the right */
+    align-items: center; /* vertically center label + content */
+    position: relative;
+    padding-left: 0 !important; /* remove previous 50% padding */
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+    text-align: left; /* content aligns left inside flex */
+    border-bottom: 1px solid #ddd; /* <-- divider between each td */
+  }
+
+  /* Label on the left */
+  table.responsive-card-view td::before {
+    content: attr(data-label);
+    font-weight: 600;
+    margin-right: 1rem; /* space between label and content */
+    flex-shrink: 0; /* label doesn't shrink */
+    min-width: 40%; /* optional: give label some space */
+    text-align: left;
+  }
+
+  /* Remove divider from last row */
+  table.responsive-card-view td:last-child {
+    border-bottom: none;
+  }
+
+  /* Ensure links/buttons inside td stretch full width */
+  table.responsive-card-view td a,
+  table.responsive-card-view td button {
+    display: block;
+    width: 100%;
+    text-align: left;
+  }
+
+  /* Optional: hover effect */
+  table.responsive-card-view tr:hover {
+    background: var(--color-bg-hover);
+  }
+}
+
+table.responsive-card-view tbody {
+  display: grid !important;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@media (min-width: 768px) {
+  table.responsive-card-view tbody {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.cardbox {
+  position: relative;
+  background-color: var(--color-bg-lightest); /* lightest */
+  backdrop-filter: blur(4px);
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem; /* rounded-xl */
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem; /* gap-3 */
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05); /* shadow-sm */
+  transition: all 0.3s ease;
+}
+
+.cardbox:hover {
+  box-shadow:
+    0 20px 25px rgba(0, 0, 0, 0.1),
+    0 8px 10px rgba(0, 0, 0, 0.04); /* shadow-xl */
+  border-color: var(--color-primary);
+  background-image: linear-gradient(
+    to bottom right,
+    var(--color-accent),
+    /* accent */ var(--color-bg-lightest) /* lightest */
+  );
+}
+
+.cardbox-icon {
+  padding: 0.5rem; /* p-2 */
+  background-color: var(--color-bg-light);
+  color: var(--color-primary); /* text-primary */
+  border-radius: 0.75rem; /* rounded-xl */
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* shadow-md */
+}
+
+/* ---------------------------------------------------------
+   Sidebar Links — Modern Accent Bar
+   --------------------------------------------------------- */
+#sidebar ul a {
+  display: flex;
+  align-items: center;
+  position: relative;
+  padding: 0.5rem 1rem; /* adjust as needed */
+  border-left: 4px solid transparent; /* vertical accent bar */
+  border-radius: 0.5rem; /* optional for soft edges */
+  color: var(--color-text-body);
+  transition: all 0.2s ease;
+}
+
+/* Hover State */
+#sidebar ul a:hover {
+  background-color: color-mix(in srgb, var(--color-primary) 8%, transparent);
+  color: var(--color-primary);
+}
+
+/* Active Link */
+#sidebar ul a.active {
+  background-color: color-mix(in srgb, var(--color-primary) 8%, transparent);
+  color: var(--color-primary);
+}
+
+/* Optional: Icon inside link */
+#sidebar ul a i {
+  margin-right: 0.5rem;
+  transition: color 0.2s ease;
+}
+
+#sidebar ul a:hover i,
+#sidebar ul a.active i {
+  color: var(--color-primary);
+}
+
+/* ---------------------------------------------------------
+   Tabs — Modern Accent Bar Style
+   --------------------------------------------------------- */
+.tab_bar button,
+.nested_tab_bar button {
+  position: relative;
+  background: transparent;
+  border: none;
+  padding: 0.5rem 1rem;
+  color: var(--color-text-body);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-weight: 500;
+}
+
+/* Hover: subtle background + text change */
+.tab_bar button:hover,
+.nested_tab_bar button:hover {
+  background-color: color-mix(in srgb, var(--color-primary) 8%, transparent);
+  color: var(--color-primary);
+}
+
+/* Active: text + subtle background */
+.tab_bar button.active,
+.nested_tab_bar button.active {
+  background-color: color-mix(in srgb, var(--color-primary) 12%, transparent);
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+/* Active: primary underline / accent bar */
+.tab_bar button.active::after,
+.nested_tab_bar button.active::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background-color: var(--color-primary);
+  transition: all 0.3s ease;
+}
+
+/* Tab content container */
+.tabcontent,
+.nested_tabcontent {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  height: inherit;
+  animation: fadeSlide 0.3s ease forwards;
+}
+
+/* Smooth fade + slight slide for tab content */
+@keyframes fadeSlide {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------------------------------------------------------
+   Buttons — Clean Style
+   --------------------------------------------------------- */
+.btn {
+  padding: var(--btn-padding);
+  border-radius: var(--btn-radius);
+  transition: all 0.2s ease;
+  cursor: pointer;
+  font: inherit;
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem; /* optional for icon + text */
+}
+
+/* Primary */
+.btn-primary {
+  background-color: var(--color-primary);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background-color: var(--color-accent);
+  color: var(--color-primary);
+}
+
+/* Secondary */
+.btn-secondary {
+  background-color: var(--color-secondary);
+  color: #fff;
+}
+
+.btn-secondary:hover {
+  background-color: color-mix(in srgb, var(--color-primary) 16%, transparent);
+  color: var(--color-primary);
+}
+
+/* Accent */
+.btn-accent {
+  background-color: var(--color-accent);
+  color: var(--color-primary);
+  transition:
+    filter 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.btn-accent:hover {
+  filter: brightness(0.9);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+}
+
+/* Plain */
+.btn-plain:hover {
+  background-color: #f3f4f6;
+  color: var(--color-primary);
+}
+
+/* Accent Lime */
+.btn-lime-accent {
+  background-color: var(--color-lime-accent);
+  color: #000;
+}
+
+.btn-lime-accent:hover {
+  background-color: var(--color-lime-accent-hover);
+}
+
+/* Danger */
+.btn-danger {
+  background-color: var(--color-danger);
+  color: #fff;
+}
+
+.btn-danger:hover {
+  background-color: var(--color-danger-hover);
+}
+
+/* --------------------------
+   Outlined Buttons
+   -------------------------- */
+.btn-outlined {
+  background-color: var(--color-bg-lighter);
+  color: var(--color-gray-500);
+  border: 1px solid var(--form-border);
+}
+
+.btn-outlined:hover {
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+/* Outlined Danger */
+.btn-outlined-danger {
+  background-color: var(--color-bg-lightest);
+  color: var(--color-danger);
+  border: 1px solid var(--color-danger);
+}
+
+.btn-outlined-danger:hover {
+  background-color: #fef2f2;
+  color: #b91c1c;
+  border-color: #b91c1c;
+}
+
+/* ---------------------------------------------------------
+   Form Fields — Primary Border + Washed Secondary Shadow
+   --------------------------------------------------------- */
+.form-field,
+textarea,
+select {
+  width: 100%;
+  background-color: var(--form-bg);
+  border: 1px solid var(--form-border);
+  border-radius: var(--btn-radius);
+  padding: 0.625rem 1rem;
+  font: inherit;
+  color: var(--color-text-body);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+/* Hover / Focus */
+.form-field:hover,
+.form-field:focus,
+textarea:hover,
+textarea:focus,
+select:hover,
+select:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(255, 198, 76, 0.15); /* washed-out secondary */
+}
+
+/* Placeholder text */
+.form-field::placeholder,
+textarea::placeholder,
+select::placeholder {
+  color: var(--color-gray-400);
+}
+
+/* Disabled */
+.form-field:disabled,
+textarea:disabled,
+select:disabled {
+  background-color: var(--color-bg-lighter);
+  border-color: var(--color-gray-300);
+  color: var(--color-gray-500);
+  cursor: not-allowed;
+}
+
+/* --------------------------
+   Custom File Input
+   -------------------------- */
+.file-field {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  background-color: var(--form-bg);
+  border: 1px solid var(--form-border);
+  border-radius: var(--btn-radius);
+  overflow: hidden;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+/* Hover / Focus for File Input */
+.file-field:hover,
+.file-field:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(76, 154, 255, 0.15);
+}
+
+/* Dark Mode */
+body.dark-mode input,
+body.dark-mode textarea,
+body.dark-mode select,
+body.dark-mode .form-field,
+body.dark-mode .file-field {
+  background-color: transparent;
+  color: #e5e7eb;
+  border-color: #4b5563;
+}
+
+body.dark-mode input:focus,
+body.dark-mode textarea:focus,
+body.dark-mode select:focus,
+body.dark-mode .form-field:focus,
+body.dark-mode .file-field:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(76, 154, 255, 0.15);
+}
+
+/* ---------------------------------------------------------
+   Header Bar — Modern Polished Style
+   --------------------------------------------------------- */
+.header-bar {
+  padding: var(--header-bar-padding);
+  background: var(--header-bar-bg);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--header-bar-gap);
+  border-radius: var(--header-bar-radius);
+  box-shadow: var(--header-bar-shadow-light);
+  transition: all 0.3s ease-in-out;
+  color: var(--header-bar-text-light);
+  backdrop-filter: blur(6px);
+}
+
+@media (min-width: 768px) {
+  .header-bar {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+/* Header text container (title + description) */
+.header-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.header-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: inherit;
+}
+
+.header-paragraph {
+  font-size: 0.95rem;
+  color: var(--color-gray-500);
+}
+
+/* Header icon container */
+.header-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--btn-radius);
+  border-radius: var(--header-bar-radius);
+  background-color: var(--color-bg-lightest);
+  color: var(--color-primary);
+  font-size: 1.25rem;
+  box-shadow: var(--header-bar-shadow-light);
+  transition: all 0.3s ease-in-out;
+  backdrop-filter: blur(8px);
+}
+
+/* Dark mode adjustments */
+body.dark-mode .header-bar {
+  background: var(--bg-bg-accent);
+  box-shadow: var(--header-bar-shadow-dark);
+  color: var(--header-bar-text-dark);
+}
+
+body.dark-mode .header-icon {
+  background-color: var(--header-icon-bg-dark);
+  color: var(--header-icon-color-dark);
+  box-shadow: var(--header-bar-shadow-dark);
+}
+
+/* Hover / interactive feedback on icon */
+.header-icon:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  cursor: pointer;
+}
+
+/* Optional: smooth text appearance */
+.header-title,
+.header-paragraph {
+  transition: color 0.2s ease;
+}

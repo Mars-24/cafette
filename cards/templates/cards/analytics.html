@@ -1,0 +1,717 @@
+{% extends 'main.html' %} {% load i18n %} {% block content %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<div class="flex flex-col gap-6">
+  <!-- Header -->
+  <header class="header-bar">
+    <div class="flex items-center gap-4 w-full max-w-7xl">
+      <span class="header-icon">
+        <i class="{{ model_icon }}"></i>
+      </span>
+      <div>
+        <h1 class="text-lg font-semibold text-heading">{{ title }}</h1>
+        <p class="text-sm text-body">{{ subtitle }}</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================== -->
+  <!-- QUICK STATS -->
+  <!-- ===================== -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+    <!-- Total Balance -->
+    <div
+      class="bg-lightest rounded-xl shadow-sm hover:shadow-md transition p-5 border-l-4 border-primary flex flex-col gap-2"
+    >
+      <div class="flex items-center justify-between">
+        <p class="text-sm text-label">{% trans "Total Balance" %}</p>
+        <i class="fa-solid fa-wallet text-primary text-lg"></i>
+      </div>
+      <p class="text-md font-bold text-heading">
+        {{ balance_stats.total|default:0 }} FCFA
+      </p>
+    </div>
+
+    <!-- Average Balance -->
+    <div
+      class="bg-lightest rounded-xl shadow-sm hover:shadow-md transition p-5 border-l-4 border-blue-500 flex flex-col gap-2"
+    >
+      <div class="flex items-center justify-between">
+        <p class="text-sm text-label">{% trans "Average Balance" %}</p>
+        <i class="fa-solid fa-chart-line text-blue-500 text-lg"></i>
+      </div>
+      <p class="text-md font-bold text-heading">
+        {{ balance_stats.average|floatformat:2|default:0 }} FCFA
+      </p>
+    </div>
+
+    <!-- Total Recharges -->
+    <div
+      class="bg-lightest rounded-xl shadow-sm hover:shadow-md transition p-5 border-l-4 border-green-500 flex flex-col gap-2"
+    >
+      <div class="flex items-center justify-between">
+        <p class="text-sm text-label">{% trans "Total Recharges" %}</p>
+        <i class="fa-solid fa-circle-dollar-to-slot text-green-500 text-lg"></i>
+      </div>
+      <p class="text-md font-bold text-heading">
+        {{ recharge_stats.total_recharges|default:0 }}
+      </p>
+    </div>
+
+    <!-- Total Purchases -->
+    <div
+      class="bg-lightest rounded-xl shadow-sm hover:shadow-md transition p-5 border-l-4 border-orange-500 flex flex-col gap-2"
+    >
+      <div class="flex items-center justify-between">
+        <p class="text-sm text-label">{% trans "Total Purchases" %}</p>
+        <i class="fa-solid fa-money-bill-transfer text-orange-500 text-lg"></i>
+      </div>
+      <p class="text-md font-bold text-heading">
+        {{ purchase_stats.total_purchases|default:0 }}
+      </p>
+    </div>
+  </div>
+
+  <!-- ===================== -->
+  <!-- CARD STATUS BREAKDOWN -->
+  <!-- ===================== -->
+  <section class="p-6 bg-lightest border rounded-2xl hover:shadow-lg">
+    <h3 class="text-lg font-semibold text-heading mb-6">
+      {% trans "Card status breakdown" %}
+    </h3>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
+      <!-- Stats Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-6">
+        <!-- Active -->
+        <div
+          class="rounded-xl p-5 bg-green-50 border border-green-200 shadow-sm hover:shadow-md transition"
+        >
+          <div class="flex items-center justify-between mb-3">
+            <p class="text-sm font-medium text-green-700">{% trans "Active Cards" %}</p>
+            <i class="fa-solid fa-user-check text-green-600 text-lg"></i>
+          </div>
+          <p class="text-3xl font-bold text-green-600">
+            {{ card_status_stats.active }}
+          </p>
+        </div>
+
+        <!-- Unassigned -->
+        <div
+          class="rounded-xl p-5 bg-blue-50 border border-blue-200 shadow-sm hover:shadow-md transition"
+        >
+          <div class="flex items-center justify-between mb-3">
+            <p class="text-sm font-medium text-blue-700">{% trans "Unassigned Cards" %}</p>
+            <i class="fa-solid fa-circle-question text-blue-600 text-lg"></i>
+          </div>
+          <p class="text-3xl font-bold text-blue-600">
+            {{ card_status_stats.unassigned }}
+          </p>
+        </div>
+
+        <!-- Deactivated -->
+        <div
+          class="rounded-xl p-5 bg-red-50 border border-red-200 shadow-sm hover:shadow-md transition"
+        >
+          <div class="flex items-center justify-between mb-3">
+            <p class="text-sm font-medium text-red-700">{% trans "Deactivated Cards" %}</p>
+            <i class="fa-solid fa-ban text-red-600 text-lg"></i>
+          </div>
+          <p class="text-3xl font-bold text-red-600">
+            {{ card_status_stats.deactivated }}
+          </p>
+        </div>
+      </div>
+
+      <!-- Chart -->
+      <div>
+        <canvas id="cardStatusChart"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== -->
+  <!-- RECHARGES -->
+  <!-- ===================== -->
+  <section class="p-6 bg-lightest border rounded-2xl hover:shadow-lg">
+    <h3 class="text-lg font-semibold text-heading mb-6">
+      {% trans "Recharges Overview" %}
+    </h3>
+
+    <div class="space-y-6">
+      <!-- Stats Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- Today -->
+        <div
+          class="rounded-xl p-5 bg-lighter border shadow-sm hover:shadow-md transition group"
+        >
+          <div class="flex items-center justify-between mb-3 group-hover:text-blue-500">
+            <p class="text-sm font-medium">
+              {% trans "Today" %}
+            </p>
+            <i class="fa-solid fa-calendar-day text-lg"></i>
+          </div>
+          <p class="text-3xl font-bold group-hover:text-blue-600">
+            {{ today_recharges.count|default:0 }} —
+            {{ today_recharges.amount|default:"0.00" }}
+          </p>
+        </div>
+
+        <!-- This Week -->
+        <div
+          class="rounded-xl p-5 bg-lighter border shadow-sm hover:shadow-md transition group"
+        >
+          <div class="flex items-center justify-between mb-3 group-hover:text-blue-500">
+            <p class="text-sm font-medium">
+              {% trans "This Week" %}
+            </p>
+            <i class="fa-solid fa-calendar-week text-lg"></i>
+          </div>
+          <p class="text-3xl font-bold group-hover:text-blue-600">
+            {{ weakly_recharges.count|default:0 }} —
+            {{ weakly_recharges.amount|default:"0.00" }}
+          </p>
+        </div>
+
+        <!-- This Month -->
+        <div
+          class="rounded-xl p-5 bg-lighter border shadow-sm hover:shadow-md transition group"
+        >
+          <div class="flex items-center justify-between mb-3 group-hover:text-blue-500">
+            <p class="text-sm font-medium">
+              {% trans "This Month" %}
+            </p>
+            <i class="fa-solid fa-calendar-days text-lg"></i>
+          </div>
+          <p class="text-3xl font-bold group-hover:text-blue-600">
+            {{ monthly_recharges.count|default:0 }} —
+            {{ monthly_recharges.amount|default:"0.00" }}
+          </p>
+        </div>
+
+      </div>
+
+      <!-- Chart -->
+      <div>
+        <canvas id="rechargeChart"></canvas>
+      </div>
+      
+  </section>
+
+    <!-- Top by balance -->
+  <section class="p-6 bg-lightest border rounded-2xl hover:shadow-lg">
+    <h3 class="text-lg font-semibold text-heading mb-6">
+      {% trans "Top card holders by balance" %}
+    </h3>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Table -->
+      <div class="space-y-6">
+        <!-- Top Balance Holder -->
+        {% if top_cardholders %}
+        <div
+          class="rounded-xl p-5 bg-yellow-50 border border-yellow-200 shadow-sm hover:shadow-md transition"
+        >
+          <div class="flex items-center justify-between mb-2">
+            <p class="text-sm font-medium text-yellow-700">
+              Top Balance Holder
+            </p>
+            <i class="fa-solid fa-trophy text-yellow-600 text-lg"></i>
+          </div>
+          <p class="text-xl font-semibold text-yellow-800">
+            {{ top_cardholders.0.full_name }}
+          </p>
+          <p class="text-sm text-body mt-1">
+            Balance: <strong>{{ top_cardholders.0.balance }}</strong>
+          </p>
+        </div>
+        {% endif %}
+        <div
+          class="rounded-xl p-4 bg-light shadow-sm flex justify-between items-center"
+        >
+          <p class="text-sm font-medium">Average Top 10 Balance</p>
+          <p class="text-xl font-bold">{{ top_cardholders_average }}</p>
+        </div>
+        <div
+          class="rounded-xl p-4 bg-blue-50 shadow-sm flex justify-between items-center"
+        >
+          <p class="text-sm font-medium">Total Top 10 Balance</p>
+          <p class="text-xl font-bold">{{ top_cardholders_agreggate }}</p>
+        </div>
+      </div>
+
+      <!-- Chart -->
+      <div>
+        <canvas id="topBalanceHolderChart"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== -->
+  <!-- PURCHASES -->
+  <!-- ===================== -->
+  <section class="p-6 bg-lightest border rounded-2xl hover:shadow-lg">
+    <h3 class="text-lg font-semibold text-heading mb-6">
+      {% trans "Purchases Overview" %}
+    </h3>
+
+    <div class="space-y-6">
+      <!-- Stats Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- Today -->
+        <div
+          class="rounded-xl p-5 bg-lighter border shadow-sm hover:shadow-md transition group"
+        >
+          <div class="flex items-center justify-between mb-3 group-hover:text-red-500">
+            <p class="text-sm font-medium">
+              {% trans "Today" %}
+            </p>
+            <i class="fa-solid fa-calendar-day text-lg"></i>
+          </div>
+          <p class="text-3xl font-bold group-hover:text-red-600">
+            {{ today_purchases.count|default:0 }} —
+            {{ today_purchases.amount|default:"0.00" }}
+          </p>
+        </div>
+
+        <!-- This Week -->
+        <div
+          class="rounded-xl p-5 bg-lighter border shadow-sm hover:shadow-md transition group"
+        >
+          <div class="flex items-center justify-between mb-3 group-hover:text-red-500">
+            <p class="text-sm font-medium">
+              {% trans "This Week" %}
+            </p>
+            <i class="fa-solid fa-calendar-week text-lg"></i>
+          </div>
+          <p class="text-3xl font-bold group-hover:text-red-600">
+            {{ weakly_purchases.count|default:0 }} —
+            {{ weakly_purchases.amount|default:"0.00" }}
+          </p>
+        </div>
+
+        <!-- This Month -->
+        <div
+          class="rounded-xl p-5 bg-lighter border shadow-sm hover:shadow-md transition group"
+        >
+          <div class="flex items-center justify-between mb-3 group-hover:text-red-500">
+            <p class="text-sm font-medium">
+              {% trans "This Month" %}
+            </p>
+            <i class="fa-solid fa-calendar-days text-lg"></i>
+          </div>
+          <p class="text-3xl font-bold group-hover:text-red-600">
+            {{ monthly_purchases.count|default:0 }} —
+            {{ monthly_purchases.amount|default:"0.00" }}
+          </p>
+        </div>
+
+      </div>
+
+      <!-- Chart -->
+      <div>
+        <canvas id="purchaseChart"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- Top by purchasers -->
+  <section class="p-6 bg-lightest border rounded-2xl hover:shadow-lg">
+  <h3 class="text-lg font-semibold text-heading mb-6">
+    {% trans "Top card holders by purchase" %}
+  </h3>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- Table -->
+    <div class="space-y-6">
+      <!-- Top Purchaser -->
+      {% if top_purchasers %}
+      <div
+        class="rounded-xl p-5 bg-green-50 border border-green-200 shadow-sm hover:shadow-md transition"
+      >
+        <div class="flex items-center justify-between mb-2">
+          <p class="text-sm font-medium text-green-700">Top Purchaser</p>
+          <i class="fa-solid fa-trophy text-green-600 text-lg"></i>
+        </div>
+        <p class="text-xl font-semibold text-green-800">
+          {{ top_purchasers.0.holder_last_name }}
+          <!--  -->
+          {{ top_purchasers.0.holder_first_name }}
+        </p>
+        <p class="text-sm text-body mt-1">
+          Purchase: <strong>{{ top_purchasers.0.total_purchase }}</strong>
+        </p>
+      </div>
+      {% endif %}
+      <div
+        class="rounded-xl p-4 bg-light shadow-sm flex justify-between items-center"
+      >
+        <p class="text-sm font-medium">Average Top 10 Purchase</p>
+        <p class="text-xl font-bold">{{ top_purchasers_average }}</p>
+      </div>
+      <div
+        class="rounded-xl p-4 bg-blue-50 shadow-sm flex justify-between items-center"
+      >
+        <p class="text-sm font-medium">Total Top 10 Purchase</p>
+        <p class="text-xl font-bold">{{ top_purchasers_agreggate }}</p>
+      </div>
+    </div>
+
+    <!-- Chart -->
+    <div>
+      <canvas id="topPurchaserChart"></canvas>
+    </div>
+  </div>
+  </section>
+
+  <!-- ===================== -->
+  <!-- TRANSACTIONS -->
+  <!-- ===================== -->
+  <section class="p-6 bg-lightest border rounded-2xl hover:shadow-lg">
+    <h3 class="text-lg font-semibold text-heading mb-6">
+      {% trans "Transactions chart of the past 30 days" %}
+    </h3>
+
+    <!-- Chart -->
+    <div>
+      <canvas id="transactionLineChart"></canvas>
+    </div>
+  </section>
+
+
+</div>
+
+<script>
+// =====================
+// Card Status Doughnut Chart
+// =====================
+const cardStatusData = {
+    labels: ["Active", "Unassigned", "Deactivated"],
+    datasets: [{
+        data: [
+            {{ card_status_stats.active|default:0 }},
+            {{ card_status_stats.unassigned|default:0 }},
+            {{ card_status_stats.deactivated|default:0 }}
+        ],
+
+        backgroundColor: [
+            'rgba(187, 247, 208, 0.7)',  // Active
+            'rgba(191, 219, 254, 0.7)',  // Unassigned
+            'rgba(254, 202, 202, 0.7)'   // Deactivated
+        ],
+
+        borderColor: [
+            '#22C55E', // Active
+            '#3B82F6', // Unassigned
+            '#EF4444'  // Deactivated
+        ],
+
+        borderWidth: 2,
+        hoverOffset: 40
+    }]
+};
+
+new Chart(document.getElementById('cardStatusChart'), {
+    type: 'doughnut',
+    data: cardStatusData,
+    options: {
+        responsive: true,
+        cutout: '60%',
+        plugins: {
+            legend: {
+                position: 'bottom',
+                labels: {
+                    usePointStyle: true,
+                    padding: 15,
+                    font: {
+                        weight: 'bold'
+                    }
+                }
+            },
+
+            tooltip: {
+                callbacks: {
+                    label: function(context) {
+                        const dataset = context.dataset.data;
+
+                        const total = dataset.reduce((a, b) => a + b, 0);
+                        const value = context.raw;
+
+                        const percentage = ((value / total) * 100).toFixed(1);
+
+                        return `${context.label}: ${percentage}% (${value})`;
+                    }
+                }
+            }
+        }
+    }
+});
+
+
+    // =====================
+    // Recharge Bar Chart
+    // =====================
+new Chart(document.getElementById('rechargeChart'), {
+    type: 'bar',
+    data: {
+        labels: ['Today', 'This Week', 'This Month'],
+        datasets: [{
+            label: 'Recharge Amount',
+            data: [
+                {{ today_recharges.amount|default:0 }},
+                {{ weekly_recharges.amount|default:0 }},
+                {{ monthly_recharges.amount|default:0 }}
+            ],
+
+            backgroundColor: 'rgba(191, 219, 254, 0.7)',  // Light blue
+            borderColor: '#3B82F6',                      // Strong blue
+            borderWidth: 2,
+            borderRadius: 10,
+            borderSkipped: false
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: {
+                beginAtZero: true,
+                grid: {
+                    color: 'rgba(0,0,0,0.05)'
+                }
+            },
+            x: {
+                grid: {
+                    display: false
+                }
+            }
+        }
+    }
+});
+
+
+    // =====================
+    // Purchase Bar Chart
+    // =====================
+new Chart(document.getElementById('purchaseChart'), {
+    type: 'bar',
+    data: {
+        labels: ['Today', 'This Week', 'This Month'],
+        datasets: [{
+            label: 'Purchase Amount',
+            data: [
+                {{ today_purchases.amount|default:0 }},
+                {{ weekly_purchases.amount|default:0 }},
+                {{ monthly_purchases.amount|default:0 }}
+            ],
+
+            backgroundColor: 'rgba(254, 202, 202, 0.7)',  // light red (red-200)
+            borderColor: '#EF4444',                      // strong red (red-500)
+            borderWidth: 2,
+            borderRadius: 10,
+            borderSkipped: false
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: {
+                beginAtZero: true,
+                grid: {
+                    color: 'rgba(0,0,0,0.05)'
+                }
+            },
+            x: {
+                grid: {
+                    display: false
+                }
+            }
+        }
+    }
+});
+
+
+  // =====================
+  // Top Balance Holder Bar
+  // =====================
+  new Chart(document.getElementById('topBalanceHolderChart'), {
+      type: 'bar',
+      data: {
+          labels: [
+              {% for obj in top_cardholders %}
+                  "{{ obj.full_name }}",
+              {% endfor %}
+          ],
+          datasets: [{
+              label: 'Balance',
+              data: [
+                  {% for obj in top_cardholders %}
+                      {{ obj.balance }},
+                  {% endfor %}
+              ],
+
+              // Light gold background
+              backgroundColor: 'rgba(253, 230, 138, 0.7)',  // amber-200 style
+
+              // Strong gold border
+              borderColor: '#F59E0B',  // amber-500
+              borderWidth: 2,
+
+              // Rounded bars
+              borderRadius: 8,
+              borderSkipped: false
+          }]
+      },
+      options: {
+          indexAxis: 'y',   // horizontal
+          responsive: true,
+          plugins: {
+              legend: {
+                  labels: {
+                      font: {
+                          weight: 'bold'
+                      }
+                  }
+              }
+          },
+          scales: {
+              x: {
+                  beginAtZero: true,
+                  grid: {
+                      display: false
+                  }
+              },
+              y: {
+                  grid: {
+                      color: 'rgba(0,0,0,0.05)'
+                  }
+              }
+          }
+      }
+  });
+
+
+  // =====================
+  // Top Purchaser Bar
+  // =====================
+  new Chart(document.getElementById('topPurchaserChart'), {
+      type: 'bar',
+      data: {
+          labels: [
+              {% for obj in top_purchasers %}
+                  "{{ obj.holder_first_name }} {{ obj.holder_last_name }}",
+              {% endfor %}
+          ],
+          datasets: [{
+              label: 'Total Purchases',
+              data: [
+                  {% for obj in top_purchasers %}
+                      {{ obj.total_purchase }},
+                  {% endfor %}
+              ],
+
+              // Light green background (like bg-green-100)
+              backgroundColor: 'rgba(187, 247, 208, 0.7)',
+
+              // Strong green border (like border-green-500)
+              borderColor: '#22C55E',
+              borderWidth: 2,
+
+              // Rounded bars
+              borderRadius: 8,
+              borderSkipped: false
+          }]
+      },
+      options: {
+          indexAxis: 'x',
+          responsive: true,
+          plugins: {
+              legend: {
+                  labels: {
+                      font: {
+                          weight: 'bold'
+                      }
+                  }
+              }
+          },
+          scales: {
+              x: {
+                  beginAtZero: true,
+                  grid: {
+                      display: false
+                  }
+              },
+              y: {
+                  grid: {
+                      color: 'rgba(0,0,0,0.05)'
+                  }
+              }
+          }
+      }
+  });
+
+new Chart(document.getElementById('transactionLineChart'), {
+    type: 'line',
+    data: {
+        labels: [
+            {% for d in transaction_dates %}
+                "{{ d }}"{% if not forloop.last %},{% endif %}
+            {% endfor %}
+        ],
+        datasets: [
+            {
+                label: 'Credit',
+                data: [
+                    {% for a in credit_amounts %}
+                        {{ a|default:0 }}{% if not forloop.last %},{% endif %}
+                    {% endfor %}
+                ],
+                borderColor: '#22C55E',
+                backgroundColor: 'rgba(34, 197, 94, 0.2)',
+                tension: 0.3,
+                fill: true,
+                pointRadius: 3,
+                pointHoverRadius: 6,
+            },
+            {
+                label: 'Debit',
+                data: [
+                    {% for a in debit_amounts %}
+                        {{ a|default:0 }}{% if not forloop.last %},{% endif %}
+                    {% endfor %}
+                ],
+                borderColor: '#EF4444',
+                backgroundColor: 'rgba(254, 202, 202, 0.2)',
+                tension: 0.3,
+                fill: true,
+                pointRadius: 3,
+                pointHoverRadius: 6,
+            }
+        ]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: { position: 'top' },
+            tooltip: { mode: 'index', intersect: false }
+        },
+        interaction: { mode: 'nearest', intersect: false },
+        scales: {
+            x: {
+                title: { display: true, text: 'Date' },
+                grid: { color: 'rgba(0,0,0,0.05)' }
+            },
+            y: {
+                beginAtZero: true,
+                title: { display: true, text: 'Amount' },
+                grid: { color: 'rgba(0,0,0,0.05)' }
+            }
+        }
+    }
+});
+
+
+</script>
+
+{% endblock %}

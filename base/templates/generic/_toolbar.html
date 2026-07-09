@@ -1,0 +1,86 @@
+  {% load static i18n tz permission_tags %}
+  <!-- Tool Bar -->
+  <div
+    class="p-2.5 w-full bg-lightest rounded-xl border border-gray-200 shadow-sm flex items-center flex-wrap gap-2"
+  >
+    {% if model_name == "Family" %}
+    <a
+      href="{% url 'organizations:synchronize-families' %}"
+      class="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium rounded-lg bg-white hover:bg-gray-100 hover-text-primary border border-gray-200 transition loading-link"
+    >
+      <i class="fa fa-people-roof text-gray-600"></i>
+      <span class="hidden md:inline">{% trans "Synchronize Families" %}</span>
+    </a>
+    {% endif %} {% if model_name in "ParentProfile, ParentAccountCredentials" %}
+    <a
+      href="{% url 'organizations:parent-credentials-batch-export' %}"
+      class="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium rounded-lg bg-white hover:bg-gray-100 hover-text-primary border border-gray-200 transition loading-link"
+    >
+      <i class="fa fa-file-export text-gray-600"></i>
+      <span class="hidden md:inline">{% trans "Export Credentials" %}</span>
+    </a>
+    <a
+      href="{% url 'organizations:parent-accounts-create' %}"
+      class="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium rounded-lg bg-white hover:bg-gray-100 hover-text-primary border border-gray-200 transition loading-link"
+    >
+      <i class="fa fa-user-gear"></i>
+      <span class="hidden md:inline">{% trans "Generate Credentials" %}</span>
+    </a>
+    {% endif %}
+    <!--  -->
+    {% if model_name == "StudentProfile" %}
+    <a
+      href="{% url 'cards:student-cards-export' %}"
+      class="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium rounded-lg bg-white hover:bg-gray-100 hover-text-primary border border-gray-200 transition loading-link"
+    >
+      <i class="fa fa-id-badge text-gray-600"></i>
+      <span class="hidden md:inline">{% trans "Export Cards Status" %}</span>
+    </a>
+    {% endif %} {% if model_name == "EmployeeProfile" %}
+    <a
+      href="{% url 'cards:card-account-generate' %}?holder_type=employee"
+      class="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium rounded-lg bg-white hover:bg-gray-100 hover-text-primary border border-gray-200 transition loading-link"
+    >
+      <i class="fa fa-id-badge text-gray-600"></i>
+      <span class="hidden md:inline">{% trans "Generate Cards" %}</span>
+    </a>
+    {% endif %} {% if model_name == 'CardAccount' %}
+    <a
+      href="{% url 'cards:export-organization-cards' user.profile.current_organization.id %}"
+      class="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium rounded-lg bg-white hover:bg-gray-100 hover-text-primary border border-gray-200 transition loading-link"
+    >
+      <i class="fa-solid fa-file-export text-gray-600"></i>
+      <span class="hidden md:inline">Export Cards</span>
+    </a>
+    <a
+      href="{% url 'cards:rotate-and-export-cards' %}"
+      class="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium rounded-lg bg-white hover:bg-gray-100 hover-text-primary border border-gray-200 transition loading-link"
+    >
+      <i class="fa-solid fa-arrows-spin text-gray-600"></i>
+      <span class="hidden md:inline">Rotate & Export Cards</span>
+    </a>
+    <a
+      href="{% url 'cards:export-rotated-cards' %}"
+      class="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium rounded-lg bg-white hover:bg-gray-100 hover-text-primary border border-gray-200 transition"
+    >
+      <i class="fa-solid fa-file-zipper text-gray-600"></i>
+      <span class="hidden md:inline">Export Last Rotated Cards</span>
+    </a>
+    <a
+      href="{% url 'cards:export-normalizable-cards' %}"
+      class="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium rounded-lg bg-white hover:bg-gray-100 hover-text-primary border border-gray-200 transition"
+    >
+      <i class="fa-solid fa-scale-balanced text-gray-600"></i>
+      <span class="hidden md:inline">Export Normalizable Cards</span>
+    </a>
+    {% endif %} {% if model_container == 'card-recharge-list' %}
+    <a
+      href="{% url 'cards:fedapay-transactions-verify' %}"
+      class="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium rounded-lg bg-white hover:bg-gray-100 hover-text-primary border border-gray-200 transition loading-link"
+      onclick="return confirm('Verify uncompleted transactions?');"
+    >
+      <i class="fa-solid fa-check-double" id="batchVerifyIcon"></i>
+      {% trans "Verify Fedapay" %}
+    </a>
+    {% endif %}
+  </div>

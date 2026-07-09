@@ -1,0 +1,71 @@
+{% extends 'main.html' %} {% load static i18n permission_tags %}
+<!--  -->
+{% block content %}
+<div class="flex flex-col gap-4">
+  <!-- Header -->
+  <div class="header-bar">
+    <div class="flex items-center gap-4 w-full max-w-7xl">
+      <span class="header-icon">
+        <i class="fa-solid fa-user-graduate"></i>
+      </span>
+      <p class="text-sm text-body leading-relaxed w-full">
+        {% trans "Student profile and linked family." %}
+      </p>
+    </div>
+  </div>
+
+  <!-- Metadata -->
+  <div class="w-full grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div class="bg-lighter p-4 rounded-xl shadow-md text-center">
+      <div class="font-bold">{{ student.full_name }}</div>
+      <div class="text-sm text-label">{% trans "Name" %}</div>
+    </div>
+
+    <div class="bg-lighter p-4 rounded-xl shadow-md text-center">
+      <div class="font-bold">
+        {{ student.student_id|default:"—" }}
+      </div>
+      <div class="text-sm text-label">{% trans "Student ID" %}</div>
+    </div>
+
+    <div class="bg-lighter p-4 rounded-xl shadow-md text-center">
+      <div class="font-bold">
+        {{ student.classroom|default:"—" }}
+      </div>
+      <div class="text-sm text-label">{% trans "Classroom" %}</div>
+    </div>
+
+    <div class="bg-lighter p-4 rounded-xl shadow-md text-center">
+      <div class="font-bold">
+        {{ student.date_of_birth|date:"d/m/Y"|default:"—" }}
+      </div>
+      <div class="text-sm text-label">{% trans "Date of Birth" %}</div>
+    </div>
+  </div>
+
+  <!-- Families -->
+  <div class="bg-lightest border rounded-xl shadow-md p-4">
+    <h3 class="text-lg font-semibold text-heading mb-4">
+      {% trans "Families" %}
+    </h3>
+
+    {% if student.families.exists %}
+    <div class="grid md:grid-cols-2 gap-4">
+      {% for obj in student.families.all %}
+      <a
+        href="{% url 'organizations:family-detail' obj.pk %}"
+        class="bg-lighter p-4 rounded-lg hover:shadow-lg transition"
+      >
+        <i class="{{ obj.model_icon }}"></i>
+        {{ obj.name }}
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-center text-label py-4">
+      {% trans "No families assigned." %}
+    </p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

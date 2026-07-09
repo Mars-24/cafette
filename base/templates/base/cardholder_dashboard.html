@@ -1,0 +1,115 @@
+{% extends 'main.html' %}
+{% load static i18n %}
+<!--  -->
+{% block content %}
+<div class="flex flex-col gap-6">
+
+  <!-- Welcome Header -->
+  <header class="header-bar p-4 bg-primary/10 rounded-md">
+    <div class="flex items-center gap-3">
+      <span class="text-2xl font-semibold text-heading">
+        {% trans "Welcome, " %} {{ request.user.first_name }}!
+      </span>
+      <p class="text-sm text-body">
+        {% trans "Access your products, purchases, wallet, and profile here." %}
+      </p>
+    </div>
+  </header>
+
+  <!-- Cardholder Links Grid -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mt-4">
+
+    <!-- My Parents (only if student) -->
+    {% if current_profile == "student" %}
+    <a href="{% url 'organizations:parent-profile-list' %}" class="cardbox group">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="cardbox-icon">
+            <i class="fa-solid fa-user-graduate text-xl"></i>
+          </div>
+          <span class="text-lg font-semibold text-heading group-hover-text-primary">
+            {% trans "My Parents" %}
+          </span>
+        </div>
+        <i class="fa-solid fa-chevron-right text-label group-hover-text-primary"></i>
+      </div>
+      <p class="text-sm text-body leading-snug">
+        {% trans "View parent profiles linked to your account." %}
+      </p>
+    </a>
+    {% endif %}
+
+    <!-- My Wallet -->
+    <a href="{% url 'cards:my-card-account' %}" class="cardbox group">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="cardbox-icon">
+            <i class="fa-solid fa-wallet text-xl"></i>
+          </div>
+          <span class="text-lg font-semibold text-heading group-hover-text-primary">
+            {% trans "My Wallet" %}
+          </span>
+        </div>
+        <i class="fa-solid fa-chevron-right text-label group-hover-text-primary"></i>
+      </div>
+      <p class="text-sm text-body leading-snug">
+        {% trans "Check your wallet balance and linked cards." %}
+      </p>
+    </a>
+
+    <!-- My Purchases -->
+    <a href="{% url 'cards:card-purchases' %}" class="cardbox group">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="cardbox-icon">
+            <i class="fa-solid fa-cart-shopping text-xl"></i>
+          </div>
+          <span class="text-lg font-semibold text-heading group-hover-text-primary">
+            {% trans "My Purchases" %}
+          </span>
+        </div>
+        <i class="fa-solid fa-chevron-right text-label group-hover-text-primary"></i>
+      </div>
+      <p class="text-sm text-body leading-snug">
+        {% trans "View your past purchases and transactions." %}
+      </p>
+    </a>
+
+    <!-- My Recharges -->
+    <a href="{% url 'cards:card-recharges' %}" class="cardbox group">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="cardbox-icon">
+            <i class="fa-solid fa-circle-dollar-to-slot text-xl"></i>
+          </div>
+          <span class="text-lg font-semibold text-heading group-hover-text-primary">
+            {% trans "My Recharges" %}
+          </span>
+        </div>
+        <i class="fa-solid fa-chevron-right text-label group-hover-text-primary"></i>
+      </div>
+      <p class="text-sm text-body leading-snug">
+        {% trans "Add funds to your wallet or card accounts." %}
+      </p>
+    </a>
+
+    <!-- Products -->
+    <a href="{% url 'stores:products-menu' %}" class="cardbox group">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="cardbox-icon">
+            <i class="fa-solid fa-utensils text-xl"></i>
+          </div>
+          <span class="text-lg font-semibold text-heading group-hover-text-primary">
+            {% trans "Menu offered" %}
+          </span>
+        </div>
+        <i class="fa-solid fa-chevron-right text-label group-hover-text-primary"></i>
+      </div>
+      <p class="text-sm text-body leading-snug">
+        {% trans "Browse available products and school items." %}
+      </p>
+    </a>
+  </div>
+</div>
+{% endblock %}

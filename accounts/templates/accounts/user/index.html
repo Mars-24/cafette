@@ -1,0 +1,65 @@
+{% extends 'main.html' %} {% load static i18n permission_tags  %}
+<!--  -->
+{% block content %}<div class="flex flex-col gap-4">
+  {% if user.role  in 'organization_admin,platform_admin' %}
+  <!-- header -->
+  <header class="header-bar">
+    <div class="flex items-center gap-4 w-full max-w-7xl">
+      <span class="header-icon">
+        <i class="{{ model_icon }}"></i>
+      </span>
+      <p class="text-sm w-full max-w-7xl text-body">
+        {{ header_paragraph|default:"" }}
+      </p>
+    </div>
+
+    {% include "components/_import_export.html" %}
+    
+  </header>
+  {% endif %}
+
+  <!-- Platform Users Groups Overview -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+    {% for name, count, icon, color in data_groups %}
+    <a
+      href=""
+      class="p-5 bg-lightest rounded-xl border-l-4 border-{{ color }}-500 hover:border-{{ color }}-600 flex justify-between items-center shadow-md hover:shadow-lg transition-all duration-300 group {% if forloop.counter > 4 %} col-span-2 {% endif %}"
+    >
+      <div>
+        <p class="font-semibold">{% trans name %}</p>
+        <div
+          class="mt-1.5 bg-{{ color }}-100 px-3 py-1.5 rounded-md inline-flex text-sm gap-2"
+        >
+          <span>{% trans "Users" %}</span> :
+          <span class="font-semibold">{{ count }}</span>
+        </div>
+      </div>
+      <i
+        class="fa-solid {{ icon }} text-{{ color }}-500 group-hover:text-{{ color }}-600 text-3xl"
+      ></i>
+    </a>
+    {% endfor %}
+  </div>
+
+  <!-- User List -->
+  <div id="user-list">{% include 'accounts/user/_list.html' %}</div>
+</div>
+
+<script>
+  function reload_list() {
+    htmx.ajax(
+      "GET",
+      "{% url 'accounts:user-list' %}?origin=partial",
+      "#user-list"
+    );
+  }
+
+  document.body.addEventListener("htmx:afterRequest", function (event) {
+    const trigger = event.detail.xhr.getResponseHeader("HX-Trigger");
+    if (trigger === "server_response") {
+      reload_list();
+    }
+  });
+</script>
+
+{% endblock %}

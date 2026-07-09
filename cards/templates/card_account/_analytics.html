@@ -1,0 +1,263 @@
+{% load static i18n %}
+
+<div class="max-w-7xl mx-auto space-y-8">
+  <!-- ================= HEADER ================= -->
+  <div
+    class="flex flex-col md:flex-row md:items-center md:justify-between gap-4"
+  >
+    <div>
+      <h1 class="text-2xl md:text-3xl font-bold text-primary">
+        {% trans "Card Analytics" %}
+      </h1>
+    </div>
+
+    <a href="{% url 'cards:card-account-data-export' card.id %}" class="btn btn-accent">
+      {% trans "Export Card Data"%}
+    </a>
+  </div>
+
+  <!-- ================= SUMMARY CARDS ================= -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <!-- Total Recharged -->
+    <div
+      class="bg-lightest rounded-2xl p-6 shadow-sm hover:shadow-md transition-all"
+    >
+      <p class="text-sm mb-2">{% trans "Total Recharged" %}</p>
+      <p class="text-2xl font-bold text-primary">{{ total_recharged }}</p>
+    </div>
+
+    <!-- Total Spent -->
+    <div
+      class="bg-lightest rounded-2xl p-6 shadow-sm hover:shadow-md transition-all"
+    >
+      <p class="text-sm mb-2">{% trans "Total Spent" %}</p>
+      <p class="text-2xl font-bold text-primary">{{ total_spent }}</p>
+    </div>
+
+    <!-- Current Balance -->
+    <div
+      class="bg-accent rounded-2xl p-6 shadow-sm hover:shadow-md transition-all"
+    >
+      <p class="text-sm text-secondary mb-2">{% trans "Current Balance" %}</p>
+      <p class="text-2xl font-bold text-primary">{{ balance }}</p>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mt-6">
+    <div class="bg-lighter border rounded-2xl p-6 shadow-sm">
+      <p class="text-sm mb-2">{% trans "Avg Daily Recharge (7d)" %}</p>
+      <p class="text-2xl font-bold text-primary">
+        {{ avg_daily_recharge_7d|floatformat:2 }}
+      </p>
+    </div>
+
+    <div class="bg-lighter border rounded-2xl p-6 shadow-sm">
+      <p class="text-sm mb-2">{% trans "Avg Daily Expenditure (7d)" %}</p>
+      <p class="text-2xl font-bold text-primary">
+        {{ avg_daily_spent_7d|floatformat:2 }}
+      </p>
+    </div>
+
+    <div class="bg-lighter border rounded-2xl p-6 shadow-sm">
+      <p class="text-sm mb-2">{% trans "Net Flow (7d)" %}</p>
+      <p class="text-2xl font-bold text-secondary">
+        {{ last_7days_net_flow|floatformat:2 }}
+      </p>
+    </div>
+
+    <div class="bg-lighter border rounded-2xl p-6 shadow-sm">
+      <p class="text-sm mb-2">{% trans "Peak Spending Hour" %}</p>
+      <p class="text-2xl font-bold text-primary">{{ peak_hour_label }}</p>
+    </div>
+  </div>
+
+  <!-- ================= CHARTS ================= -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- 24 Hours -->
+    <div class="bg-lightest rounded-3xl p-6 shadow-sm">
+      <h2 class="text-lg font-semibold text-primary mb-4">
+        {% trans "Last 24 Hours" %}
+      </h2>
+      <canvas id="chart24" class="max-h-[400px]"></canvas>
+    </div>
+
+    <!-- 7 Days -->
+    <div class="bg-lightest rounded-3xl p-6 shadow-sm">
+      <h2 class="text-lg font-semibold text-primary mb-4">
+        {% trans "Last 7 Days" %}
+      </h2>
+      <canvas id="chart7" class="max-h-[400px]"></canvas>
+    </div>
+  </div>
+
+  <!-- 30 Days Time series -->
+  <div class="bg-lightest rounded-3xl p-6 shadow-sm">
+    <h2 class="text-lg font-semibold text-primary mb-4">
+      {% trans "Last 30 Days" %}
+    </h2>
+    <canvas id="chart30" class="max-h-[400px]"></canvas>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+  function renderCharts() {
+      const last24 = {{ last_24_hours|default:"null"|safe }};
+      const last7 = {{ last_7_days|safe }};
+      const last30 = {{ last_30_days|safe }};
+      const netFlow7 = {{ net_flow_7d|safe }};
+
+      // ===============================
+      // DASHBOARD COLOR SYSTEM
+      // ===============================
+      const COLOR_RECHARGE = '#10B981';  // Emerald
+      const COLOR_PURCHASE = '#EF4444';  // Red
+      const COLOR_NET      = '#3B82F6';  // Blue
+      const GRID_COLOR     = 'rgba(100,116,139,0.12)';
+      const TEXT_COLOR     = '#64748B';
+
+
+      /* ===============================
+         24 HOURS → DONUT CHART
+      =============================== */
+      if (last24) {
+          const ctx24 = document.getElementById("chart24");
+          if (ctx24) {
+              new Chart(ctx24, {
+                  type: 'doughnut',
+                  data: {
+                      labels: [
+                          "{% trans 'Recharges' %}",
+                          "{% trans 'Purchases' %}"
+                      ],
+                      datasets: [{
+                          data: [
+                              last24.recharges.reduce((a,b)=>a+b,0),
+                              last24.purchases.reduce((a,b)=>a+b,0)
+                          ],
+                          backgroundColor: [
+                              COLOR_RECHARGE,
+                              COLOR_PURCHASE
+                          ],
+                          borderWidth: 0,
+                          hoverOffset: 8
+                      }]
+                  },
+                  options: {
+                      responsive: true,
+                      maintainAspectRatio: false,
+                      cutout: '70%', // Makes it donut
+                      plugins: {
+                          legend: {
+                          position: 'bottom',
+                          labels: {
+                              color: TEXT_COLOR,
+                              font: { size: 13 },
+                              usePointStyle: true,      // enables rounded markers
+                              pointStyle: 'circle',     // circle instead of square
+                              boxWidth: 10,
+                              boxHeight: 10
+                              }
+                          },
+                          tooltip: {
+                              backgroundColor: '#0f172a',
+                              titleColor: '#fff',
+                              bodyColor: '#e2e8f0',
+                              padding: 12,
+                              cornerRadius: 10
+                          }
+                      }
+                  }
+              });
+          }
+      }
+
+
+      /* ===============================
+         LINE CHART (7 & 30 DAYS)
+      =============================== */
+      function createLineChart(canvasId, data, extraDataset=null) {
+          if (!data) return;
+          const ctx = document.getElementById(canvasId);
+          if (!ctx) return;
+
+          const datasets = [
+              {
+                  label: "{% trans 'Recharges' %}",
+                  data: data.recharges,
+                  borderColor: COLOR_RECHARGE,
+                  backgroundColor: 'rgba(16,185,129,0.08)',
+                  borderWidth: 3,
+                  pointRadius: 0,
+                  tension: 0.4,
+                  fill: true,
+              },
+              {
+                  label: "{% trans 'Purchases' %}",
+                  data: data.purchases,
+                  borderColor: COLOR_PURCHASE,
+                  backgroundColor: 'rgba(239,68,68,0.06)',
+                  borderWidth: 3,
+                  pointRadius: 0,
+                  tension: 0.4,
+                  fill: true,
+              }
+          ];
+
+          if (extraDataset) datasets.push(extraDataset);
+
+          new Chart(ctx, {
+              type: 'line',
+              data: { labels: data.labels, datasets },
+              options: {
+                  responsive: true,
+                  maintainAspectRatio: false,
+                  interaction: { mode: 'index', intersect: false },
+                  plugins: {
+                      legend: {
+                          labels: {
+                              color: TEXT_COLOR,
+                              font: { size: 13 }
+                          }
+                      },
+                      tooltip: {
+                          backgroundColor: '#0f172a',
+                          titleColor: '#fff',
+                          bodyColor: '#e2e8f0',
+                          padding: 12,
+                          cornerRadius: 10
+                      }
+                  },
+                  scales: {
+                      x: {
+                          grid: { display: false },
+                          ticks: { color: TEXT_COLOR }
+                      },
+                      y: {
+                          beginAtZero: true,
+                          grid: { color: GRID_COLOR },
+                          ticks: { color: TEXT_COLOR }
+                      }
+                  }
+              }
+          });
+      }
+
+      createLineChart("chart7", last7, {
+          label: "{% trans 'Net Flow' %}",
+          data: netFlow7,
+          borderColor: COLOR_NET,
+          backgroundColor: 'rgba(59,130,246,0.06)',
+          borderWidth: 3,
+          pointRadius: 0,
+          tension: 0.4,
+          fill: true,
+      });
+
+      createLineChart("chart30", last30);
+  }
+
+  document.body.addEventListener('htmx:afterOnLoad', renderCharts);
+  renderCharts();
+</script>

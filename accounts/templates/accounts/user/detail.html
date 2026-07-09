@@ -1,0 +1,208 @@
+{% extends 'main.html' %} {% load static i18n permission_tags %}
+<!--  -->
+{% block content %}
+<div
+  class="w-full max-w-5xl mx-auto px-6 py-10 bg-lightest shadow-xl rounded-2xl flex flex-col gap-8"
+>
+  <div class="flex flex-col md:flex-row items-center gap-4">
+    {% if profile and profile.image %}
+    <img
+      src="{{ profile.image.url}}"
+      alt="{{ curr_obj.full_name}}"
+      class="w-28 h-28 rounded-full object-cover shadow-md"
+    />
+    {% else %}
+    <div
+      class="w-28 h-28 rounded-full bg-light flex items-center justify-center text-2xl text-body shadow-inner font-bold"
+    >
+      {{ curr_obj.first_name|default:"U"|slice:":1"|default:"" }}
+      <!--  -->
+      {{ curr_obj.last_name|default:"N"|slice:":1"|default:"" }}
+    </div>
+    {% endif %}
+    <div>
+      <h1 class="text-3xl font-bold text-heading">
+        {{ curr_obj.full_name|default:"" }}
+      </h1>
+      <p class="text-sm text-primary">
+        <i class="fa-solid fa-id-badge"></i>
+
+        {% with user.current_organization_role as organization_role %}
+        <!--  -->
+        {{ organization_role.role.get_user_type|default:_("User")}}
+        <!--  -->
+        {% endwith %}
+      </p>
+
+      <p class="text-sm text-label mt-1">
+        <i class="fa-regular fa-calendar-check"></i>
+        {% trans "Joined on" %}
+        <!--  -->
+        {{ curr_obj.created_at|date:"d M Y at H:i"|default:"" }}
+      </p>
+    </div>
+  </div>
+
+  <hr />
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-body text-sm">
+    <div>
+      <i class="fa-solid fa-phone mr-2 text-primary"></i
+      ><strong>{% trans "Phone number" %} :</strong>
+      <!--  -->
+      {{ curr_obj.phone_number|default:"—"|default:"" }}
+    </div>
+    <div>
+      <i class="fa-solid fa-envelope-circle-check mr-2 text-primary"></i
+      ><strong>{% trans "Email" %} :</strong>
+      <!--  -->
+      {{ curr_obj.email|default:"—"|default:"" }}
+    </div>
+    <div>
+      <i class="fa-solid fa-user mr-2 text-primary"></i
+      ><strong>{% trans "Username" %} :</strong>
+      <!--  -->
+      {{ curr_obj.username|default:"—"|default:"" }}
+    </div>
+    <div>
+      <i class="fa-solid fa-venus-mars mr-2 text-primary"></i
+      ><strong>{% trans "Gender" %} :</strong>
+      <!--  -->
+      {{ profile.get_gender_display|default:"—"|default:"" }}
+    </div>
+    <div>
+      <i class="fa-solid fa-toggle-on mr-2 text-primary"></i
+      ><strong>{% trans "Online" %} :</strong>
+      {% if curr_obj.is_online %}
+      <span
+        class="inline-block px-2 py-0.5 bg-green-100 text-green-600 rounded-full text-xs"
+        >{% trans "Yes" %}</span
+      >
+      {% else %}
+      <span
+        class="inline-block px-2 py-0.5 bg-light text-label rounded-full text-xs"
+        >{% trans "No" %}</span
+      >
+      {% endif %}
+    </div>
+    <div>
+      <i class="fa-solid fa-right-to-bracket mr-2 text-primary"></i
+      ><strong>{% trans "Last login" %} :</strong>
+      <!--  -->
+      {{ curr_obj.last_login|date:"d M Y H:i"|default:"" }}
+    </div>
+    <div>
+      <i class="fa-solid fa-right-from-bracket mr-2 text-primary"></i
+      ><strong>{% trans "Last logout" %} :</strong>
+      <!--  -->
+      {{ curr_obj.last_logout|date:"d M Y H:i"|default:"—"|default:"" }}
+    </div>
+    <div>
+      <i class="fa-solid fa-building mr-2 text-primary"></i
+      ><strong>{% trans "Current Organization" %} :</strong>
+      <!--  -->
+      {{ curr_obj.profile.current_organization.name|default:"—"|default:"" }}
+    </div>
+    <div>
+      <i class="fa-solid fa-user-check mr-2 text-primary"></i
+      ><strong>{% trans "Active" %} :</strong>
+      <span
+        class="inline-block px-2 py-0.5 rounded-full text-xs {{ curr_obj.is_active|yesno:'bg-green-100 text-green-600,bg-red-100 text-red-600'}}"
+        >{{ curr_obj.is_active|yesno:_("Yes,No")|default:"" }}</span
+      >
+    </div>
+    <div>
+      <i class="fa-solid fa-shield-halved mr-2 text-primary"></i
+      ><strong>{% trans "Staff" %} :</strong>
+      <span
+        class="inline-block px-2 py-0.5 rounded-full text-xs {{ curr_obj.is_staff|yesno:'bg-blue-100 text-blue-600,bg-light text-label'}}"
+        >{{ curr_obj.is_staff|yesno:_("Yes,No")|default:"" }}</span
+      >
+    </div>
+  </div>
+
+  {% if profile.bio or teacher_profile.bio or student_profile.bio %}
+  <div>
+    <h2 class="text-lg font-semibold text-heading mb-2">
+      <i class="fa-solid fa-quote-left mr-2 text-primary"></i>
+      <!--  -->
+      {% trans "Biography" %}
+    </h2>
+    <p
+      class="text-body leading-relaxed text-sm bg-lighter p-4 rounded-lg shadow-inner"
+    >
+      <!--  -->
+      {{ profile.bio|default:_("No biography provided.")|default:"" }}
+    </p>
+  </div>
+  {% endif %} {% if user_type == "teacher" and teacher_profile %}
+  <div>
+    <h2 class="text-lg font-semibold text-heading mb-2">
+      <i class="fa-solid fa-chalkboard-teacher mr-2 text-primary"></i>{% trans
+      "Teacher Profile" %}
+    </h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-body">
+      <div>
+        <strong>{% trans "Location" %} :</strong>
+        <!--  -->
+        {{ teacher_profile.location|default:"—"|default:"" }}
+      </div>
+      <div>
+        <strong>{% trans "Secondary phone" %} :</strong>
+        <!--  -->
+        {{ teacher_profile.phone_number|default:"—"|default:"" }}
+      </div>
+      <div>
+        <strong>{% trans "Created on" %} :</strong>
+        <!--  -->
+        {{ teacher_profile.created_at|date:"d M Y H:i"|default:"" }}
+      </div>
+    </div>
+  </div>
+  {% elif user_type == "student" and student_profile %}
+  <div>
+    <h2 class="text-lg font-semibold text-heading mb-2">
+      <i class="fa-solid fa-user-graduate mr-2 text-primary"></i>
+      <!--  -->
+      {% trans "Student Profile" %}
+    </h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-body">
+      <div>
+        <strong>{% trans "Location" %} :</strong>
+        <!--  -->
+        {{ student_profile.location|default:"—"|default:"" }}
+      </div>
+      <div>
+        <strong>{% trans "Secondary phone" %} :</strong>
+        <!--  -->
+        {{ student_profile.phone_number|default:"—"|default:"" }}
+      </div>
+      <div>
+        <strong>{% trans "Created on" %} :</strong>
+        <!--  -->
+        {{ student_profile.created_at|date:"d M Y H:i"|default:"" }}
+      </div>
+    </div>
+  </div>
+  {% endif %} {% if is_self %}
+  <hr />
+  <div class="flex justify-between text-sm">
+    <a
+      href="{% url 'accounts:archive-account' %}"
+      class="btn btn-danger"
+    >
+      <i class="fa-solid fa-trash mr-2"></i>{% trans "Delete My Account" %}
+    </a>
+
+    <button
+      onclick="close_modal()"
+      hx-target="#modal_dialog"
+      hx-get="{% url 'accounts:user-profile-update' curr_obj.profile.id %}"
+      class="modal_opener btn btn-primary inline-flex items-center py-3"
+    >
+      <i class="fa-solid fa-pen-to-square mr-2"></i>{% trans "Edit Profile" %}
+    </button>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

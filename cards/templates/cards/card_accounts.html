@@ -1,0 +1,151 @@
+{% extends "main.html" %} {% load static i18n %}
+<!--  -->
+{% block content %}
+<div class="flex flex-col gap-4">
+  <!-- Header -->
+  <div class="header-bar">
+    <div class="flex items-center gap-4 w-full max-w-7xl">
+      <span class="header-icon">
+        <i class="{{ model_icon }}"></i>
+      </span>
+      <p class="text-sm text-body leading-relaxed w-full">
+        {{ header_paragraph }}
+      </p>
+    </div>
+  </div>
+  <!-- Summary Cards -->
+  <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+    <!-- Total Cards -->
+    <a
+      href="#card-accounts"
+      class="p-4 bg-lightest rounded-xl border-l-4 border-blue-500 hover:border-blue-600 flex justify-between gap-3 items-center shadow-md hover:shadow-lg transition-all duration-300 group cursor-pointer"
+    >
+      <div>
+        <p class="font-semibold">{% trans "Total Cards" %}</p>
+        <div class="mt-1.5">
+          <div
+            class="bg-blue-100 px-3 py-1.5 rounded-lg inline-flex text-sm gap-2"
+          >
+            <span class="font-semibold">{{ total_cards }}</span>
+          </div>
+        </div>
+      </div>
+      <span class="bg-blue-100 p-3 px-4 rounded-xl">
+        <i
+          class="fa-solid fa-credit-card text-blue-500 group-hover:text-blue-600 text-2xl"
+        ></i>
+      </span>
+    </a>
+
+    <!-- Total Balance -->
+    <a
+      href="#card-accounts"
+      class="p-4 bg-lightest rounded-xl border-l-4 border-green-500 hover:border-green-600 flex justify-between gap-3 items-center shadow-md hover:shadow-lg transition-all duration-300 group cursor-pointer"
+    >
+      <div>
+        <p class="font-semibold">{% trans "Total Balance" %}</p>
+        <div class="mt-1.5">
+          <div
+            class="bg-green-100 px-3 py-1.5 rounded-lg inline-flex text-sm gap-2"
+          >
+            <span class="font-semibold"
+              >{{ total_balance|floatformat:0 }} FCFA</span
+            >
+          </div>
+        </div>
+      </div>
+      <span class="bg-green-100 p-3 px-4 rounded-xl">
+        <i
+          class="fa-solid fa-coins text-green-500 group-hover:text-green-600 text-2xl"
+        ></i>
+      </span>
+    </a>
+
+    <!-- Overdrawn Cards -->
+    <a
+      href="#card-accounts"
+      class="p-4 bg-lightest rounded-xl border-l-4 border-red-500 hover:border-red-600 flex justify-between gap-3 items-center shadow-md hover:shadow-lg transition-all duration-300 group cursor-pointer"
+    >
+      <div>
+        <p class="font-semibold">{% trans "Overdrawn Cards" %}</p>
+        <div class="mt-1.5">
+          <div
+            class="bg-red-100 px-3 py-1.5 rounded-lg inline-flex text-sm gap-2"
+          >
+            <span class="font-semibold">{{ overdrawn_count }}</span>
+          </div>
+        </div>
+      </div>
+      <span class="bg-red-100 p-3 px-4 rounded-xl">
+        <i
+          class="fa-solid fa-triangle-exclamation text-red-500 group-hover:text-red-600 text-2xl"
+        ></i>
+      </span>
+    </a>
+  </div>
+
+  <div class="flex flex-row-reverse">
+    <a
+      href="{% url 'cards:recharge-as-parent' %}"
+      class="btn btn-primary w-fit gap-2 text-sm"
+    >
+      <i class="fa-solid fa-plus"></i>
+      <span class="inline">{% trans "Recharge a card" %}</span>
+    </a>
+  </div>
+
+  <!-- Card Accounts Section -->
+   <div>
+    {% if card_accounts %}
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border rounded-lg text-xs">
+        <thead class="bg-light text-heading">
+          <tr>
+            <th class="p-4">{% trans "Card N°" %}</th>
+            <th class="p-4">{% trans "Name" %}</th>
+            <th class="p-4">{% trans "Balance" %}</th>
+            <th class="p-4">{% trans "Status" %}</th>
+          </tr>
+        </thead>
+        <tbody class="border">
+          {% for card in card_accounts %}
+          <tr
+            class="group hover:bg-blue-50 cursor-pointer transition-colors"
+            onclick="window.location.href='{% url 'cards:card-account-detail-alt' card.id %}'"
+          >
+            <td class="p-4">{{ card.card_number }}</td>
+            <td class="p-4">
+              {{ card.holder_first_name }} {{ card.holder_last_name }}
+            </td>
+            <td
+              class="p-4 font-semibold {% if card.balance > 0 %} text-green-600 {% elif card.balance < 0 %} text-red-600 {% else %} text-gray-400 {% endif %}"
+            >
+              {{ card.balance|floatformat:0 }} FCFA
+            </td>
+            <td class="p-4">
+              {% if card.is_active %}
+              <span
+                class="px-2 py-1 rounded-full text-xs bg-green-100 text-green-700"
+                >{% trans "Active" %}</span
+              >
+              {% else %}
+              <span
+                class="px-2 py-1 rounded-full text-xs bg-red-100 text-red-700"
+                >{% trans "Inactive" %}</span
+              >
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="py-60 bg-lightest border h-full rounded-xl flex flex-col flex-grow justify-center items-center gap-2">
+      <i class="fa-solid fa-inbox text-4xl text-label mb-3"></i>
+      <p class="text-label">{% trans "No card account found." %}</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

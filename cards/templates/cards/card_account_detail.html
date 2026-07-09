@@ -1,0 +1,166 @@
+{% extends "main.html" %} {% load i18n static %} {% block content %}
+<div class="flex flex-col gap-4">
+  <!-- Header -->
+  <div class="header-bar">
+    <div class="flex items-center gap-4 w-full max-w-7xl">
+      <span class="header-icon">
+        <i class="{{ model_icon }}"></i>
+      </span>
+      <p class="text-sm text-body leading-relaxed w-full">
+        {{ header_paragraph }}
+      </p>
+    </div>
+  </div>
+
+  <!-- Card Account Info -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div
+      class="p-4 bg-lightest rounded-xl border-l-4 border-blue-500 shadow-md"
+    >
+      <p class="text-sm text-label">{% trans "Card Holder" %}</p>
+      <p class="font-semibold text-lg">
+        {{ card_account.holder_first_name }} {{ card_account.holder_last_name }}
+      </p>
+    </div>
+
+    <div
+      class="p-4 bg-lightest rounded-xl border-l-4 border-lime-500 shadow-md"
+    >
+      <p class="text-sm text-label">{% trans "Total Card Recharges" %}</p>
+      <p class="font-semibold text-lg">{{ recharges.count }}</p>
+    </div>
+
+    <div
+      class="p-4 bg-lightest rounded-xl border-l-4 border-yellow-500 shadow-md"
+    >
+      <p class="text-sm text-label">{% trans "Total Purchases" %}</p>
+      <p class="font-semibold text-lg">{{ purchases.count }}</p>
+    </div>
+
+    <div
+      class="p-4 bg-lightest rounded-xl border-l-4 {% if card_account.balance > 0 %} border-green-600 {% elif card_account.balance < 0 %} border-red-600 {% else %} border-gray-400 {% endif %} shadow-md"
+    >
+      <p class="text-sm text-label">{% trans "Current Balance" %}</p>
+      <p
+        class="font-semibold text-lg {% if card_account.balance > 0 %} text-green-600 {% elif card_account.balance < 0 %} text-red-600 {% else %} text-gray-400 {% endif %}"
+      >
+        {{ card_account.balance|floatformat:0 }} FCFA
+      </p>
+    </div>
+  </div>
+
+  
+  <div class="flex flex-row-reverse">
+    <button
+      onclick="openRechargeModal('{{ card_account.id }}', '{{ card_account.holder_first_name }} {{ card_account.holder_last_name }}', '{{ card_account.card_number }}', '{{ card_account.balance }}')"
+      class="btn btn-primary w-fit gap-2 text-sm"
+    >
+      <i class="fa-solid fa-plus"></i>
+      <span class="inline">{% trans "Recharge this card" %}</span>
+    </button>
+  </div>
+
+  <!-- Tab Bar -->
+  <div
+    class="tab_bar rounded-lg 2xl:w-full bg-lightest border border-b-0 shadow-lg grid grid-cols-2 lg:flex justify-evenly items-center text-sm divide-x overflow-hidden"
+  >
+    <button
+      class="tab_button h-16 w-full px-3 py-2 text-label hover:text-secondary flex justify-center items-center gap-2 transition-ease-in duration-200"
+      onclick="openTab(event, 'recharges_tab')"
+      id="defaultTab"
+    >
+      <i class="fa-solid fa-credit-card"></i>
+      <span>{% trans "Card Recharges" %}</span>
+    </button>
+
+    <button
+      class="tab_button h-16 w-full px-3 py-2 text-label hover:text-secondary flex justify-center items-center gap-2 transition-ease-in duration-200"
+      onclick="openTab(event, 'purchases_tab')"
+    >
+      <i class="fa-solid fa-shopping-cart"></i>
+      <span>{% trans "Purchases" %}</span>
+    </button>
+  </div>
+
+  <!-- Recharges Tab -->
+  <section id="recharges_tab" class="tabcontent hidden space-y-6">
+    {% if recharges %}
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border rounded-lg text-xs">
+        <thead class="bg-light text-heading">
+          <tr>
+            <th class="p-3">{% trans "Date" %}</th>
+            <th class="p-3">{% trans "Amount" %}</th>
+            <th class="p-3">{% trans "Method" %}</th>
+          </tr>
+        </thead>
+        <tbody class="border">
+          {% for recharge in recharges %}
+          <tr class="group hover:bg-slate-50">
+            <td class="p-3">{{ recharge.created_at|date:"d/m/Y H:i" }}</td>
+            <td class="p-3 font-semibold">
+              {{ recharge.amount|floatformat:0 }} FCFA
+            </td>
+            <td class="p-3">{{ recharge.get_payment_method_display }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="py-60 bg-lightest border h-full rounded-xl flex flex-col flex-grow justify-center items-center gap-2">
+      <i class="fa-solid fa-inbox text-4xl text-label mb-3"></i>
+      <p class="text-label">{% trans "No recharges found." %}</p>
+    </div>
+    {% endif %}
+  </section>
+
+  <!-- Purchases Tab -->
+  <section id="purchases_tab" class="tabcontent hidden space-y-6">
+    {% if purchases %}
+    <div class="overflow-x-auto">
+        <table class="w-full text-left border rounded-lg text-xs">
+            <thead class="bg-light text-heading">
+                <tr>
+                    <th class="p-3">{% trans "Date" %}</th>
+                    <th class="p-3">{% trans "Items" %}</th>
+                    <th class="p-3">{% trans "Amount" %}</th>
+                </tr>
+            </thead>
+            <tbody class="border">
+                {% for purchase in purchases %}
+                <tr class="group hover:bg-blue-50 cursor-pointer transition-colors" onclick="window.location.href='{% url 'cards:card-purchase-detail' purchase.id %}'">
+                    <td class="p-3">{{ purchase.created_at|date:"d/m/Y H:i" }}</td>
+                    <td class="p-3">
+                        {% if purchase.items.exists %}
+                            <ul class="list-disc pl-4">
+                            {% for item in purchase.items.all %}
+                                <li>
+                                    {{ item.sale_item.product_stock.product.name }} × {{ item.quantity }}
+                                </li>
+                            {% endfor %}
+                            </ul>
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                    <td class="p-3 font-semibold">{{ purchase.total_amount|floatformat:0 }} FCFA</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="py-60 bg-lightest border h-full rounded-xl flex flex-col flex-grow justify-center items-center gap-2">
+      <i class="fa-solid fa-inbox text-4xl text-label mb-3"></i>
+      <p class="text-label">{% trans "No purchases found." %}</p>
+    </div>
+    {% endif %}
+  </section>
+
+  <!-- Mobile Recharge Modal -->
+  {% include "card_recharge/_recharge_modal.html" %}
+</div>
+
+
+{% endblock %}

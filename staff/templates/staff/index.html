@@ -1,0 +1,162 @@
+{% extends 'main.html' %} {% load static i18n permission_tags %}
+<!--  -->
+{% block content %}
+<div class="flex flex-col gap-4">
+  <!-- Header -->
+  <header class="header-bar">
+    <div class="flex items-center gap-4 w-full max-w-7xl">
+      <span class="header-icon">
+        <i class="{{ model_icon }}"></i>
+      </span>
+      <p class="text-sm w-full max-w-7xl text-body">{{ header_paragraph }}</p>
+    </div>
+  </header>
+
+  <!-- Staff Management Sections -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+    <!-- Vendor Profiles -->
+    <a
+      href="{% url 'staff:staff-profile-list' %}?role=vendor"
+      class="cardbox group"
+    >
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="cardbox-icon">
+            <i class="fa-solid fa-store text-xl"></i>
+          </div>
+          <span class="text-lg font-semibold text-heading group-hover-text-primary">
+            {% trans "Vendor Profiles" %}
+          </span>
+        </div>
+        <i
+          class="fa-solid fa-chevron-right text-label group-hover-text-primary"
+        ></i>
+      </div>
+      <p class="text-sm text-body leading-snug">
+        {% blocktrans %}Manage vendor staff profiles, including store
+        assignments, contact info, and sales responsibilities.
+        <!--  -->
+        {% endblocktrans %}
+      </p>
+    </a>
+
+    <!-- Cashier Profiles -->
+    <a
+      href="{% url 'staff:staff-profile-list' %}?role=cashier"
+      class="cardbox group"
+    >
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="cardbox-icon">
+            <i class="fa-solid fa-cash-register text-xl"></i>
+          </div>
+          <span class="text-lg font-semibold text-heading group-hover-text-primary">
+            {% trans "Cashier Profiles" %}
+          </span>
+        </div>
+        <i
+          class="fa-solid fa-chevron-right text-label group-hover-text-primary"
+        ></i>
+      </div>
+      <p class="text-sm text-body leading-snug">
+        {% blocktrans %}Manage all cashier staff, including assigned points of
+        sale, schedules, and transaction responsibilities.{% endblocktrans %}
+      </p>
+    </a>
+
+    <!-- Supervisor Profiles -->
+    <a
+      href="{% url 'staff:staff-profile-list' %}?role=supervisor"
+      class="cardbox group"
+    >
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="cardbox-icon">
+            <i class="fa-solid fa-user-tie text-xl"></i>
+          </div>
+          <span class="text-lg font-semibold text-heading group-hover-text-primary">
+            {% trans "Supervisor Profiles" %}
+          </span>
+        </div>
+        <i
+          class="fa-solid fa-chevron-right text-label group-hover-text-primary"
+        ></i>
+      </div>
+      <p class="text-sm text-body leading-snug">
+        {% blocktrans %}Manage supervisor staff profiles, including store
+        oversight, team assignments, and performance tracking.
+        <!--  -->
+        {% endblocktrans %}
+      </p>
+    </a>
+    <!-- Admin Profiles -->
+    <a
+      href="{% url 'staff:staff-profile-list' %}?role=admin"
+      class="cardbox group"
+    >
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="cardbox-icon">
+            <i class="fa-solid fa-user-cog text-xl"></i>
+          </div>
+          <span class="text-lg font-semibold text-heading group-hover-text-primary">
+            {% trans "Admin Profiles" %}
+          </span>
+        </div>
+        <i
+          class="fa-solid fa-chevron-right text-label group-hover-text-primary"
+        ></i>
+      </div>
+      <p class="text-sm text-body leading-snug">
+        {% blocktrans %}Manage admin staff profiles, including store
+        oversight, team assignments, and performance tracking.
+        <!--  -->
+        {% endblocktrans %}
+      </p>
+    </a>
+
+    <!-- Staff Reports -->
+    <a href="{% url 'staff:staff-reports' %}" class="cardbox group">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="cardbox-icon">
+            <i class="fa-solid fa-file-alt text-xl"></i>
+          </div>
+          <span class="text-lg font-semibold text-heading group-hover-text-primary">
+            {% trans "Reports" %}
+          </span>
+        </div>
+        <i
+          class="fa-solid fa-chevron-right text-label group-hover-text-primary"
+        ></i>
+      </div>
+      <p class="text-sm text-body leading-snug">
+        {% blocktrans %}Generate detailed reports for staff operations, sales
+        performance, cash handling, and vendor activities.{% endblocktrans %}
+      </p>
+    </a>
+
+    <!-- Staff Analytics -->
+    <a href="{% url 'staff:staff-analytics' %}" class="cardbox group">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="cardbox-icon">
+            <i class="fa-solid fa-chart-pie text-xl"></i>
+          </div>
+          <span class="text-lg font-semibold text-heading group-hover-text-primary">
+            {% trans "Analytics" %}
+          </span>
+        </div>
+        <i
+          class="fa-solid fa-chevron-right text-label group-hover-text-primary"
+        ></i>
+      </div>
+      <p class="text-sm text-body leading-snug">
+        {% blocktrans %}Visualize staff-related metrics, including cashier
+        transactions, supervisor oversight, vendor sales, and overall
+        performance trends.{% endblocktrans %}
+      </p>
+    </a>
+  </div>
+</div>
+{% endblock %}

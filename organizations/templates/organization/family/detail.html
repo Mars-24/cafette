@@ -1,0 +1,106 @@
+{% extends 'main.html' %} {% load static i18n permission_tags %}
+<!--  -->
+{% block content %}
+<div class="flex flex-col gap-4">
+
+  <!-- Header -->
+  <div class="header-bar">
+    <div class="flex items-center gap-4 w-full max-w-7xl">
+      <span class="header-icon">
+        <i class="{{ family.model_icon }}"></i>
+      </span>
+      <p class="text-sm text-body leading-relaxed w-full">
+        {% trans "Family details and linked members." %}
+      </p>
+    </div>
+  </div>
+
+  <!-- Metadata -->
+  <div class="w-full grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+
+    <!-- Name -->
+    <div class="bg-lighter p-4 rounded-xl shadow-md flex flex-col items-center">
+      <span class="text-lg font-bold text-heading text-center">
+        {{ family.name }}
+      </span>
+      <span class="text-sm text-label">{% trans "Family Name" %}</span>
+    </div>
+
+    <!-- Created -->
+    <div class="bg-lighter p-4 rounded-xl shadow-md flex flex-col items-center">
+      <span class="text-lg font-bold text-heading text-center">
+        {{ family.created_at|date:"d/m/Y" }}
+      </span>
+      <span class="text-sm text-label">{% trans "Created At" %}</span>
+    </div>
+
+    <!-- Status -->
+    <div class="bg-lighter p-4 rounded-xl shadow-md flex flex-col items-center">
+      <span class="text-lg font-bold text-heading text-center">
+        {% if family.is_active %}
+          {% trans "Active" %}
+        {% else %}
+          {% trans "Inactive" %}
+        {% endif %}
+      </span>
+      <span class="text-sm text-label">{% trans "Status" %}</span>
+    </div>
+
+  </div>
+
+  <!-- Parents -->
+  <div class="bg-lightest border rounded-xl shadow-md p-4">
+    <h3 class="text-lg font-semibold text-heading mb-4">
+      {% trans "Parents" %}
+    </h3>
+
+    {% if family.parents.exists %}
+      <div class="grid md:grid-cols-2 gap-4">
+        {% for parent in family.parents.all %}
+        <a href="{% url 'organizations:parent-profile-detail' parent.pk %}"
+           class="bg-lighter p-4 rounded-lg hover:shadow-lg transition">
+          <div class="font-semibold text-heading">
+            {{ parent.full_name }}
+          </div>
+          <div class="text-sm text-label">
+            {{ parent.email|default:"—" }}
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="text-center text-label py-4">
+        {% trans "No parents linked." %}
+      </p>
+    {% endif %}
+  </div>
+
+  <!-- Students -->
+  <div class="bg-lightest border rounded-xl shadow-md p-4">
+    <h3 class="text-lg font-semibold text-heading mb-4">
+      {% trans "Students" %}
+    </h3>
+
+    {% if family.students.exists %}
+      <div class="grid md:grid-cols-2 gap-4">
+        {% for student in family.students.all %}
+        <a href="{% url 'organizations:student-profile-detail' student.pk %}"
+           class="bg-lighter p-4 rounded-lg hover:shadow-lg transition">
+          <div class="font-semibold text-heading">
+            {{ student.full_name }}
+          </div>
+          <div class="text-sm text-label">
+            {{ student.classroom|default:"—" }}
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="text-center text-label py-4">
+        {% trans "No students linked." %}
+      </p>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

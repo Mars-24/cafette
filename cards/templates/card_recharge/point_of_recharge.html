@@ -1,0 +1,174 @@
+{% extends 'main.html' %} {% load static i18n permission_tags %}
+<!--  -->
+{% block content %}
+<div class="flex flex-col gap-4">
+  <section class="w-full bg-lightest border rounded-xl p-4 flex flex-col gap-6">
+    <!-- Form start -->
+    <form method="POST" class="space-y-3">
+      {% csrf_token %}
+
+      <!-- Current Card Account Holder -->
+      <div class="bg-light shadow-lg rounded-lg p-4 flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-semibold text-heading">
+            {% trans "Current Card Account Holder" %}
+          </h3>
+          <i class="fa-solid fa-id-card text-label"></i>
+        </div>
+
+        {% if current_card_account %}
+        <div class="flex items-center gap-3">
+          <div
+            class="w-12 h-12 rounded-full shadow-md bg-lightest flex items-center justify-center"
+          >
+            <i class="fa-solid fa-user text-primary"></i>
+          </div>
+          <div>
+            <p class="text-sm font-medium text-heading">
+              {{ current_card_account.full_name }}
+            </p>
+            <p class="text-xs text-body">
+              {% trans "Card #:" %} {{ current_card_account.card_number }}
+            </p>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t">
+          <p class="text-xs text-body">{% trans "Current Balance" %}</p>
+          <p class="text-lg font-semibold text-lime-accent">
+            {{ current_card_account.balance }} {{ organization.currency }}
+          </p>
+        </div>
+        {% include 'card_account/_selector.html' %} {% else %}
+        <p class="text-sm text-muted">
+          {% trans "No client selected. Scan or select a card." %}
+        </p>
+        {% include 'card_account/_selector.html' %} {% endif %}
+      </div>
+
+      <!-- Recharge Amount -->
+      <div class="flex flex-col gap-3">
+        <h3 class="text-lg font-semibold">{% trans "Recharge Amount" %}</h3>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+          {% for value in recharge_presets %}
+          <button
+            type="button"
+            class="btn btn-accent hover:font-bold py-8"
+            onclick="setRechargeAmount('{{ value }}')"
+          >
+            {{ value }} {{ organization.currency }}
+          </button>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Payment Method -->
+      <div class="flex flex-col gap-1">
+        <label class="text-sm text-body">{% trans "Payment Method" %}</label>
+        <select
+          name="payment_method"
+          id="payment-method"
+          class="form-field"
+          onchange="toggleMobileFields()"
+          required
+        >
+          <option value="cash">{% trans "Cash" %}</option>
+          <option value="mobile">{% trans "Mobile Payment" %}</option>
+        </select>
+      </div>
+
+      <!-- Mobile Payment Fields -->
+      <div id="mobile-fields" class="hidden flex flex-col gap-2">
+        <label class="text-sm text-body">{% trans "Operator" %}</label>
+        <select
+          name="payment_operator"
+          id="payment-operator"
+          class="form-field"
+        >
+          <option value="moov">Moov</option>
+          <option value="togocom">Togocom</option>
+        </select>
+
+        <label class="text-sm text-body">{% trans "Phone Number" %}</label>
+        <input
+          name="payment_phone"
+          type="text"
+          id="payment-phone"
+          class="form-field"
+          placeholder="{% trans 'Payment phone number' %}"
+        />
+      </div>
+
+      <!-- Amount -->
+      <div class="flex flex-col gap-1">
+        <label class="text-sm text-body">{% trans "Amount" %}</label>
+        <input
+          name="amount"
+          type="number"
+          id="recharge-amount"
+          min="1"
+          placeholder="{% trans 'Enter amount' %}"
+          class="form-field"
+          required
+        />
+      </div>
+
+      <!-- Hidden Card Account -->
+      {% if current_card_account %}
+      <input
+        type="hidden"
+        name="card_account_id"
+        value="{{ current_card_account.id }}"
+      />
+      {% endif %}
+
+      <!-- Recharge Summary -->
+      <div class="bg-lighter border rounded-lg p-4 flex flex-col gap-3">
+        <h3 class="font-semibold">{% trans "Recharge Summary" %}</h3>
+        <div class="flex justify-between text-sm">
+          <span>{% trans "Amount" %}</span>
+          <span id="summary-amount">0</span>
+        </div>
+        <div class="flex justify-between text-sm">
+          <span>{% trans "Payment Method" %}</span>
+          <span id="summary-method">Cash</span>
+        </div>
+
+        <button type="submit" class="btn btn-lime-accent w-full mt-2">
+          <i class="fa-solid fa-credit-card mr-2"></i>
+          {% trans "Confirm Recharge" %}
+        </button>
+      </div>
+    </form>
+  </section>
+</div>
+
+<script>
+  function setRechargeAmount(value) {
+    const input = document.getElementById("recharge-amount");
+    input.value = value;
+    document.getElementById("summary-amount").innerText = value;
+  }
+
+  document
+    .getElementById("recharge-amount")
+    .addEventListener("input", function () {
+      document.getElementById("summary-amount").innerText = this.value || 0;
+    });
+
+  function toggleMobileFields() {
+    const method = document.getElementById("payment-method").value;
+    const mobileFields = document.getElementById("mobile-fields");
+    const operator = document.getElementById("payment-operator");
+    if (method === "mobile") {
+      mobileFields.classList.remove("hidden");
+      operator.setAttribute("required", "required");
+    } else {
+      mobileFields.classList.add("hidden");
+      operator.removeAttribute("required");
+    }
+    document.getElementById("summary-method").innerText =
+      method === "cash" ? "Cash" : "Mobile Payment";
+  }
+</script>
+{% endblock %}

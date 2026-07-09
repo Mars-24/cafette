@@ -1,0 +1,72 @@
+<link
+  href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css"
+  rel="stylesheet"
+/>
+<script src="https://cdn.jsdelivr.net/npm/tom-select/dist/js/tom-select.complete.min.js"></script>
+
+<label
+  for="current-card-account"
+  class="block text-sm font-semibold text-heading mb-2"
+>
+  {% trans "Select Card Account / Client" %}
+</label>
+
+<select id="current-card-account" class="form-field">
+  <option value="">{% trans "Choose a card account(client)…" %}</option>
+
+  {% for card_account in card_accounts %}
+  <option
+    value="{{ card_account.id }}"
+    data-name="{{ card_account.full_name|default:card_account }}"
+    data-card="{{ card_account.card_number|default:'' }}"
+    {% if current_card_account and current_card_account.id == card_account.id %}selected{% endif %}
+  >
+    {{ card_account.full_name|default:card_account }} —
+    {% trans "Card" %} #:
+    {{ card_account.card_number|default:"—" }}
+  </option>
+  {% endfor %}
+</select>
+
+<script>
+  function selectCardAccount(cardId) {
+    if (!cardId) return;
+    const url = new URL(window.location.href);
+    url.searchParams.set("current_card_account", cardId);
+    window.location.href = url.toString();
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    const selectEl = document.getElementById("current-card-account");
+
+    const tom = new TomSelect(selectEl, {
+      valueField: "value",
+      labelField: "label",
+      searchField: ["name", "card"], // ✅ search by both name + card number
+
+      options: [],
+
+      onInitialize: function () {
+        const self = this;
+
+        Array.from(selectEl.options).forEach((opt) => {
+          if (!opt.value) return;
+
+          self.addOption({
+            value: opt.value,
+            label: opt.text,
+            name: opt.dataset.name || "",
+            card: opt.dataset.card || "",
+          });
+        });
+      },
+
+      onChange: function (value) {
+        selectCardAccount(value); // ✅ keeps your redirect behavior
+      },
+
+      placeholder: "{% trans 'Type card number or client name...' %}",
+      maxOptions: 1000,
+    });
+  });
+</script>

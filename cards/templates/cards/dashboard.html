@@ -1,0 +1,226 @@
+{% extends 'main.html' %} {% load static i18n permission_tags %}
+<!--  -->
+{% block content %}
+<div class="flex flex-col gap-4">
+  <!-- Header -->
+  <header class="header-bar">
+    <div class="flex items-center gap-4 w-full max-w-7xl">
+      <span class="header-icon">
+        <i class="{{ model_icon }}"></i>
+      </span>
+      <p class="text-sm w-full max-w-7xl text-body">{{ header_paragraph }}</p>
+    </div>
+  </header>
+
+  <!-- Card Management Sections -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+    <!-- Card Accounts -->
+    <a href="{% url 'cards:card-account-list' %}" class="cardbox group">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="cardbox-icon">
+            <i class="fa-solid fa-credit-card text-xl"></i>
+          </div>
+          <span
+            class="text-lg font-semibold text-heading group-hover-text-primary"
+          >
+            {% trans "Card Accounts" %}
+          </span>
+        </div>
+        <i
+          class="fa-solid fa-chevron-right text-label group-hover-text-primary"
+        ></i>
+      </div>
+      <p class="text-sm text-body leading-snug">
+        {% blocktrans %} Manage all card accounts, view balances, card holders,
+        and account status. {% endblocktrans %}
+      </p>
+    </a>
+
+    <!-- Card Recharges -->
+    <a href="{% url 'cards:card-recharge-list' %}" class="cardbox group">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="cardbox-icon">
+            <i class="fa-solid fa-circle-dollar-to-slot text-xl"></i>
+          </div>
+          <span
+            class="text-lg font-semibold text-heading group-hover-text-primary"
+          >
+            {% trans "Card Recharges" %}
+          </span>
+        </div>
+        <i
+          class="fa-solid fa-chevron-right text-label group-hover-text-primary"
+        ></i>
+      </div>
+      <p class="text-sm text-body leading-snug">
+        {% blocktrans %} Manage card recharges, card recharges, and funding history for
+        all accounts. {% endblocktrans %}
+      </p>
+    </a>
+
+    <!-- Card Debits -->
+    <a href="{% url 'cards:card-debit-list' %}" class="cardbox group">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="cardbox-icon">
+            <i class="fa-solid fa-square-minus text-xl"></i>
+          </div>
+          <span
+            class="text-lg font-semibold text-heading group-hover-text-primary"
+          >
+            {% trans "Card Debits" %}
+          </span>
+        </div>
+        <i
+          class="fa-solid fa-chevron-right text-label group-hover-text-primary"
+        ></i>
+      </div>
+      <p class="text-sm text-body leading-snug">
+        {% blocktrans %} Manage card debits, deductions, and transaction history for all accounts. {% endblocktrans %}
+      </p>
+    </a>
+
+    <!-- Card Transactions -->
+    <a
+      href="{% url 'cards:card-transaction-list' %}"
+      class="cardbox group"
+    >
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="cardbox-icon">
+            <i class="fa-solid fa-money-bill-transfer text-xl"></i>
+          </div>
+          <span
+            class="text-lg font-semibold text-heading group-hover-text-primary"
+          >
+            {% trans "Card Transactions" %}
+          </span>
+        </div>
+        <i
+          class="fa-solid fa-chevron-right text-label group-hover-text-primary"
+        ></i>
+      </div>
+      <p class="text-sm text-body leading-snug">
+        {% blocktrans %} View and track all card transactions, payments, and
+        spending history. {% endblocktrans %}
+      </p>
+    </a>
+
+    <!-- Card Purchases -->
+    <a href="{% url 'cards:card-purchase-list' %}" class="cardbox group">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="cardbox-icon">
+            <i class="fa-solid fa-cart-arrow-down text-xl"></i>
+          </div>
+          <span
+            class="text-lg font-semibold text-heading group-hover-text-primary"
+          >
+            {% trans "Card Purchases" %}
+          </span>
+        </div>
+        <i
+          class="fa-solid fa-chevron-right text-label group-hover-text-primary"
+        ></i>
+      </div>
+      <p class="text-sm text-body leading-snug">
+        {% blocktrans %} View and track all card purchases, payments, and
+        spending history. {% endblocktrans %}
+      </p>
+    </a>
+
+    <!-- Analytics -->
+    <a href="{% url 'cards:cards-analytics' %}" class="cardbox group">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="cardbox-icon">
+            <i class="fa-solid fa-chart-pie text-xl"></i>
+          </div>
+          <span
+            class="text-lg font-semibold text-heading group-hover-text-primary"
+          >
+            {% trans "Analytics" %}
+          </span>
+        </div>
+        <i
+          class="fa-solid fa-chevron-right text-label group-hover-text-primary"
+        ></i>
+      </div>
+      <p class="text-sm text-body leading-snug">
+        {% blocktrans %} Visualize key metrics and analytics for your card
+        system. {% endblocktrans %}
+      </p>
+    </a>
+
+    <!-- Point of Recharge -->
+    <a href="{% url 'cards:point-of-recharge' %}" class="cardbox group">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="cardbox-icon">
+            <i class="fa-solid fa-hand-holding-dollar text-xl"></i>
+          </div>
+          <span
+            class="text-lg font-semibold text-heading group-hover-text-primary"
+          >
+            {% trans "Point of Recharge" %}
+          </span>
+        </div>
+        <i
+          class="fa-solid fa-chevron-right text-label group-hover-text-primary"
+        ></i>
+      </div>
+
+      <p class="text-sm text-body leading-snug">
+        {% blocktrans %} Recharge client card accounts quickly using cash or
+        mobile payment. {% endblocktrans %}
+      </p>
+    </a>
+
+    <!-- Point of Debit -->
+    <a href="{% url 'cards:point-of-debit' %}" class="cardbox group">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="cardbox-icon">
+            <i class="fa-solid fa-folder-minus text-xl"></i>
+          </div>
+          <span
+            class="text-lg font-semibold text-heading group-hover-text-primary"
+          >
+            {% trans "Point of Debit" %}
+          </span>
+        </div>
+        <i
+          class="fa-solid fa-chevron-right text-label group-hover-text-primary"
+        ></i>
+      </div>
+
+      <p class="text-sm text-body leading-snug">
+        {% blocktrans %} Recharge client card accounts quickly using cash or
+        mobile payment. {% endblocktrans %}
+      </p>
+    </a>
+
+    <!-- Card Snapshots List -->
+<a href="{% url 'cards:card-snapshot-list' %}" class="cardbox group">
+  <div class="flex justify-between items-center">
+    <div class="flex items-center gap-3">
+      <div class="cardbox-icon">
+        <i class="fa-solid fa-camera text-xl"></i>
+      </div>
+      <span class="text-lg font-semibold text-heading group-hover-text-primary">
+        {% trans "Card Snapshots" %}
+      </span>
+    </div>
+    <i class="fa-solid fa-chevron-right text-label group-hover-text-primary"></i>
+  </div>
+  <p class="text-sm text-body leading-snug">
+    {% blocktrans %}
+      Access detailed card snapshot reports to monitor balances, credits, and debits.
+    {% endblocktrans %}
+  </p>
+</a>
+  </div>
+</div>
+{% endblock %}

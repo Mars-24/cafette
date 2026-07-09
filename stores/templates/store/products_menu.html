@@ -1,0 +1,153 @@
+{% extends 'main.html' %}
+{% load static i18n %}
+
+{% block content %}
+
+<div class="flex flex-col gap-4">
+  <!-- Header -->
+  <div class="header-bar">
+      <div class="flex items-center gap-4 w-full max-w-7xl">
+          <span class="header-icon">
+              <i class="{{ model_icon }}"></i>
+          </span>
+          <p class="text-sm text-body leading-relaxed w-full">
+              {{ header_paragraph }}
+          </p>
+      </div>
+  </div>
+
+  <form method="get" class="bg-lightest p-4 rounded-xl shadow-sm flex flex-col md:flex-row gap-4">
+
+  <!-- Search -->
+  <input type="text" name="q" value=""
+         placeholder="{% trans 'Search by name or code' %}"
+         class="flex-1 px-4 py-2 border rounded-lg">
+
+  <!-- Category -->
+  <select name="category" class="px-4 py-2 border rounded-lg">
+    <option value="">{% trans "All Categories" %}</option>
+    {% for cat in categories %}
+      <option value="{{ cat.id }}" {% if cat.id|stringformat:"s" == selected_category %}selected{% endif %}>
+        {{ cat.name }}
+      </option>
+    {% endfor %}
+  </select>
+
+  <!-- Subcategory -->
+  <select name="subcategory" class="px-4 py-2 border rounded-lg">
+    <option value="">{% trans "All Subcategories" %}</option>
+    {% for sub in subcategories %}
+      <option value="{{ sub.id }}" {% if sub.id|stringformat:"s" == selected_subcategory %}selected{% endif %}>
+        {{ sub.name }}
+      </option>
+    {% endfor %}
+  </select>
+
+  <!-- Submit -->
+  <button type="submit"
+          class="btn btn-lime-accent">
+    <i class="fa fa-search mr-1"></i> {% trans "Search" %}
+  </button>
+
+</form>
+
+  <!-- Category Menu -->
+  {% if products_by_category %}
+    {% for category_name, subcategories in products_by_category.items %}
+      <div class="bg-lightest rounded-xl shadow-sm mb-6 overflow-hidden">
+        <!-- Category Header -->
+        <div class="bg-primary p-4 ">
+          <h2 class="text-xl font-bold text-white/70">
+            <i class="fa-solid fa-tag mr-2"></i>{{ category_name }}
+          </h2>
+        </div>
+
+        <!-- Subcategories and products -->
+        <div class="p-4">
+          {% for subcategory_name, products in subcategories.items %}
+            <div class="mb-4 last:mb-0 space-y-2">
+              <!-- Subcategory -->
+               <div class="flex items-center justify-between gap-4">
+                  <span class="flex-grow border border-dashed"></span>
+                  <h3 class="py-1.5 px-4 bg-accent rounded-full w-fit text-lg">
+                    <i class="fa-solid fa-tags mr-2 text-lime-accent"></i>{{ subcategory_name }}
+                  </h3>
+               </div>
+
+              <!-- Product list -->
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {% for product in products %}
+                  <div class="bg-lighter border border-slate-200 rounded-xl hover:shadow-md transition-shadow">
+                    <!-- Product image (if available) -->
+                    {% if product.image %}
+                      <div class="mb-3 rounded-lg overflow-hidden bg-slate-100 h-32 flex items-center justify-center">
+                        <img
+                          src="{{ product.image.url }}"
+                          alt="{{ product.name }}"
+                          class="max-h-full max-w-full object-contain"
+                        >
+                      </div>
+                    {% else %}
+                      <div class="mb-3 rounded-lg bg-slate-100 h-32 flex items-center justify-center">
+                        <i class="fa-solid fa-box text-4xl text-slate-300"></i>
+                      </div>
+                    {% endif %}
+                    <div class="p-4">
+
+                      <!-- Product name -->
+                      <h4 class="font-semibold text-slate-800 mb-2 line-clamp-2">
+                        {{ product.name }}
+                      </h4>
+  
+                      <!-- Brand (if available) -->
+                      {% if product.brand %}
+                        <p class="text-sm text-slate-500 mb-2">
+                          <i class="fa-solid fa-building mr-1"></i>{{ product.brand }}
+                        </p>
+                      {% endif %}
+  
+                      <!-- Price -->
+                      <div class="flex items-center justify-between mt-3 pt-3 border-t border-slate-200">
+                        <span class="text-sm text-slate-600">{% trans "Price" %}</span>
+                        <span class="text-xl font-bold text-secondary">
+                          {{ product.price|floatformat:0 }} FCFA
+                        </span>
+                      </div>
+
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <!-- Empty state -->
+    <div class="bg-lightest rounded-xl shadow-sm p-12 text-center">
+      <i class="fa-solid fa-box-open text-6xl text-slate-300 mb-4"></i>
+      <h3 class="text-xl font-semibold text-slate-700 mb-2">
+        {% trans "No products available" %}
+      </h3>
+      <p class="text-slate-500">
+        {% trans "The menu is not yet available." %}
+      </p>
+    </div>
+  {% endif %}
+
+  <!-- Info note -->
+  <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mt-6">
+    <div class="flex items-start gap-3">
+      <i class="fa-solid fa-circle-info text-blue-500 text-xl mt-1"></i>
+      <div>
+        <h4 class="font-semibold text-blue-900 mb-1">{% trans "Information" %}</h4>
+        <p class="text-blue-700 text-sm">
+          {% trans "Displayed prices may vary." %}
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

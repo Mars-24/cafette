@@ -1,0 +1,32 @@
+{% load static i18n %}
+<!-- -------------------- Account/Role Type Badge -------------------- -->
+{% if value == "student_profile" %}
+  <span class="inline-flex items-center px-3 py-1.5 text-sm font-medium bg-green-100 text-green-600 rounded-full">
+    <i class="fa-solid fa-user-graduate mr-2"></i> {% trans "Student" %}
+  </span>
+{% elif value == "parent_profile" %}
+  <span class="inline-flex items-center px-3 py-1.5 text-sm font-medium bg-blue-100 text-blue-600 rounded-full">
+    <i class="fa-solid fa-user-shield mr-2"></i> {% trans "Parent" %}
+  </span>
+{% elif value == "employee_profile" %}
+  <span class="inline-flex items-center px-3 py-1.5 text-sm font-medium bg-teal-100 text-teal-600 rounded-full">
+    <i class="fa-solid fa-id-badge mr-2"></i> {% trans "Organization Employee" %}
+  </span>
+{% elif value == "staff_profile" %}
+  <span class="inline-flex items-center px-3 py-1.5 text-sm font-medium bg-purple-100 text-purple-600 rounded-full">
+    <i class="fa-solid fa-user-tie mr-2"></i> {% trans "Staff Member" %}
+  </span>
+{% elif value == "admin" %}
+  <span class="inline-flex items-center px-3 py-1.5 text-sm font-medium bg-orange-100 text-orange-600 rounded-full">
+    <i class="fa-solid fa-briefcase mr-2"></i> {% trans "Administrator" %}
+  </span>
+{% elif value == "platform_admin" %}
+  <span class="inline-flex items-center px-3 py-1.5 text-sm font-medium bg-red-100 text-red-600 rounded-full">
+    <i class="fa-solid fa-shield mr-2"></i> {% trans "Platform Administrator" %}
+  </span>
+<!-- -------------------- Unknown -------------------- -->
+{% else %}
+<span class="inline-flex items-center px-3 py-1.5 text-sm font-medium bg-light text-body rounded-full">
+  <i class="fa-solid fa-question-circle mr-2"></i> {% trans "Unknown" %}
+</span>
+{% endif %}
